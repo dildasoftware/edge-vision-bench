@@ -1,6 +1,6 @@
 # ADR-0003: FastAPI with MJPEG video and WebSocket metrics for the dashboard
 
-- **Status:** Proposed — awaiting owner approval (plan, open question 6)
+- **Status:** Accepted (owner decision, 2026-12-29)
 - **Date:** 2026-12-29
 - **Owner:** Dilara Bilişik
 
@@ -10,7 +10,7 @@ The dashboard must show live annotated video and latency metrics, work offline (
 little load as possible to the pipeline and be reachable from a browser on the host when the
 pipeline runs in Docker.
 
-## Decision (proposed)
+## Decision
 
 - FastAPI + Uvicorn.
 - Video: `GET /stream.mjpg` as `multipart/x-mixed-replace`; each client receives only the latest
