@@ -29,6 +29,7 @@ failure — on constrained hardware, with no network at runtime.
 | 2 | ONNX export, letterbox, NMS, decoding, `OrtYoloDetector`, golden test vs Ultralytics, GIL experiment | done |
 | 3 | File/RTSP/webcam sources, capture and inference workers, supervisor, `edgevision run --headless`, MediaMTX bench, H4 experiment | done (Windows read-timeout probe pending) |
 | 4 | System monitor (psutil, optional NVML), slowest-frame forensics, cost of the instrumentation | done |
+| 5 | INT8 quantization, COCO accuracy, micro/offline/live benchmarks, manifest, budgets, report | tooling done; official laptop run pending |
 
 Sprint 2 evidence: on 20 inputs our ONNX Runtime pipeline reproduces Ultralytics' own predictions
 exactly for both heads (IoU 1.0, score difference 0); our NMS matches a brute-force reference on
@@ -47,6 +48,13 @@ its dominant stage; frames that only waited behind it point back to it (`blocked
 seven stamps plus the bookkeeping costs about 2 us per frame
 ([`results/overhead/`](results/overhead/instrumentation.json)). Add
 `--forensics-out runs/forensics.json` to a run to get the 20 slowest frames with thumbnails.
+
+Sprint 5 status: the benchmark tool chain is in place (`edgevision eval`, `bench`, `report`;
+`docs/benchmark-protocol.md`). Two findings so far, measured on a 2-vCPU build VM and therefore
+not published as results: with ONNX Runtime 1.32's CPU provider the S8S8 INT8 format was not
+fused and ran slower than FP32, while U8S8 fused and ran faster; and the detection head's decode
+must stay in FP32 or accuracy collapses (`docs/adr/0009-int8-quantization-and-benchmark-protocol.md`).
+Official FP32 vs INT8 numbers will come from the target laptop.
 
 ## Running the pipeline
 
@@ -87,6 +95,7 @@ uv run pytest -m model
 | `docs/PLAN.md` | Implementation plan (Turkish): architecture, file-by-file design, sprints, risks |
 | `docs/RESEARCH.md` | Phase 1 research (Turkish): related work, technology trade-offs |
 | `docs/requirements.md` | Requirement catalogue (REQ IDs) |
+| `docs/benchmark-protocol.md` | How FP32 and INT8 are benchmarked, and how to reproduce the run |
 | `docs/adr/` | Architecture Decision Records |
 | `docs/licenses-runtime.md` | Licenses of every runtime dependency |
 
