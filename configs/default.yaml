@@ -1,0 +1,42 @@
+# Default runtime configuration (plan §2.3). Precedence: code defaults < this file < --set key=value.
+# Values marked [Hedef] are targets that later sprints measure and may change.
+
+source:
+  uri: "rtsp://localhost:8554/test"   # docker/compose.yaml publishes a test pattern here
+  mode: live                          # live: drop old frames; offline: never drop (benchmarks)
+  read_timeout_s: 5.0                 # [Hedef] no frame for this long = source lost
+  open_timeout_s: 5.0
+  reconnect_base_s: 0.5               # exponential backoff 0.5 s -> 8 s, +-20 % jitter
+  reconnect_cap_s: 8.0
+  max_reconnects: null                # live: retry forever
+
+detector:
+  kind: onnx
+  model_path: models/yolo26n_end2end_640.onnx   # produced by scripts/export_onnx.py
+  verify_model: true                  # SHA-256 against models/manifest.json (REQ-SEC-002)
+  provider: auto                      # cpu | cuda | auto (auto falls back to CPU with an event)
+  strict_provider: false
+  input_size: 640
+  conf_threshold: 0.25                # Ultralytics predict defaults (verified, Sprint 2)
+  iou_threshold: 0.5
+  max_det: 1000
+  intra_op_threads: null              # null = physical cores - 2, at least 1 [Hedef, Sprint 5]
+  warmup_runs: 5
+
+tracker:
+  kind: none                          # bytetrack and iou arrive in Sprint 6
+
+pipeline:
+  get_timeout_s: 0.5
+  experiment_unbounded_queue: false   # H4 experiment only
+
+telemetry:
+  ring_capacity: 1000
+  trace_csv: null                     # e.g. runs/trace.csv for benchmarks
+  events_jsonl: runs/events.jsonl
+
+supervisor:
+  tick_hz: 2.0
+  stuck_read_factor: 3.0              # heartbeat older than 3 x read/open timeout = stuck call (ADR-0007)
+  max_restarts_per_minute: 3
+  max_consecutive_frame_errors: 5

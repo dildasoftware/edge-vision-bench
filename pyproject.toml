@@ -79,11 +79,13 @@ strict = true
 files = ["src", "tests"]
 mypy_path = "tests/helpers"
 warn_unreachable = true
+plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 # onnxruntime ships neither type hints nor a py.typed marker (checked: 1.32.0); scipy's types
-# live in the separate scipy-stubs package, which we do not install (revisit in Sprint 6).
-module = ["onnxruntime", "onnxruntime.*", "scipy", "scipy.*"]
+# live in the separate scipy-stubs package, psutil's and PyYAML's in types-psutil and
+# types-PyYAML; none is installed (revisit when a sprint relies on their types).
+module = ["onnxruntime", "onnxruntime.*", "scipy", "scipy.*", "psutil", "yaml"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
@@ -96,6 +98,7 @@ markers = [
   "gpu: needs an NVIDIA GPU with the CUDA execution provider",
   "slow: long-running test (soak, envelope)",
   "docker: needs a running Docker daemon",
+  "rtsp: needs MediaMTX and ffmpeg binaries (EVB_MEDIAMTX or PATH); CI installs them",
   "req(id): links a test to a requirement ID in docs/requirements.md",
 ]
 
