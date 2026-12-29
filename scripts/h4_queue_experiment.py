@@ -163,7 +163,7 @@ def main() -> None:
     }
 
     with (args.out / "h4_frame_age.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator="\n")
         writer.writerow(["arm", "frame_id", "done_s", "age_ms"])
         for arm, data in results.items():
             for row in zip(data["frame_id"], data["done_s"], data["age_ms"], strict=True):
