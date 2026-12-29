@@ -1,0 +1,12 @@
+# Normalise line endings to LF in the repository so shell scripts and Dockerfiles
+# keep working when the repo is checked out on Windows (risk register: CRLF).
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.onnx binary
+*.npz binary

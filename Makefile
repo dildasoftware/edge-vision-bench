@@ -1,0 +1,38 @@
+# Convenience targets for Linux, WSL and CI. On Windows run the commands directly
+# (plan §3: every command is also written as a plain `uv run ...` invocation).
+
+PYTEST_CI_MARKERS = not model and not gpu and not slow and not docker
+
+.PHONY: sync lint format typecheck test test-all cov docker-cpu docker-offline-check licenses
+
+sync:
+	uv sync --extra cpu
+
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+
+format:
+	uv run ruff check --fix .
+	uv run ruff format .
+
+typecheck:
+	uv run mypy
+
+test:
+	uv run pytest -m "$(PYTEST_CI_MARKERS)"
+
+test-all:
+	uv run pytest
+
+cov:
+	uv run pytest -m "$(PYTEST_CI_MARKERS)" --cov=edgevision --cov-report=term-missing
+
+docker-cpu:
+	docker build -f docker/Dockerfile.cpu -t edgevision:cpu .
+
+docker-offline-check: docker-cpu
+	docker run --rm --network none edgevision:cpu version
+
+licenses:
+	uv run pip-licenses --format=markdown --with-urls --order=license

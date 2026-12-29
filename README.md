@@ -1,0 +1,46 @@
+# Edge Vision Bench
+
+Offline, low-latency edge object detection pipeline that measures what usually goes unmeasured:
+per-stage latency, tail latency (p95/p99), INT8 quantization trade-offs and behaviour under
+failure — on constrained hardware, with no network at runtime.
+
+> **Status: work in progress.** The project is being built sprint by sprint from a written plan
+> (`docs/PLAN.md`). No benchmark numbers are published yet. Every number that appears in this
+> README later will link to a result file under `results/`.
+
+## What makes it different (planned)
+
+- **Requirements → tests → evidence.** Every behaviour has a requirement ID
+  (`docs/requirements.md`); every test names the requirement it verifies; a traceability matrix
+  is generated from them.
+- **Tail-latency forensics.** Each frame carries stage timestamps; the slowest frames are kept
+  with their dominant stage so a p99 spike can be explained, not just reported.
+- **Operating envelope.** Model variants (FP32/INT8, input size) are benchmarked under several
+  CPU/memory budgets to show which configuration fits which edge device class.
+- **Graceful degradation.** When the latency budget is breached for long enough, the pipeline
+  steps down a degradation ladder with hysteresis instead of falling behind.
+
+## Development quickstart
+
+Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync --extra cpu      # runtime + dev tools, CPU build of ONNX Runtime
+uv run pytest            # unit and contract tests
+uv run edgevision version
+```
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| `docs/PLAN.md` | Implementation plan (Turkish): architecture, file-by-file design, sprints, risks |
+| `docs/RESEARCH.md` | Phase 1 research (Turkish): related work, technology trade-offs |
+| `docs/requirements.md` | Requirement catalogue (REQ IDs) |
+| `docs/adr/` | Architecture Decision Records |
+| `docs/licenses-runtime.md` | Licenses of every runtime dependency |
+
+## License
+
+AGPL-3.0-only. The detector is Ultralytics YOLO26, whose code and weights are licensed under
+AGPL-3.0; this repository follows the same license. See `docs/adr/0004-model-and-license.md`.

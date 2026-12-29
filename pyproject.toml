@@ -1,0 +1,100 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "edge-vision-bench"
+version = "0.1.0"
+description = "Offline, low-latency edge object detection pipeline with tail-latency profiling and INT8 quantization benchmarks."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [{ name = "Dilara Bilişik" }]
+requires-python = ">=3.12"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
+]
+# Runtime dependencies (plan §2.4). Versions verified on PyPI on 2026-12-29;
+# exact pins live in uv.lock.
+dependencies = [
+  "numpy~=2.6",
+  "opencv-python-headless~=5.1.0",
+  "scipy~=1.18",
+  "fastapi~=0.170.1",
+  "uvicorn~=0.58.0",
+  "pydantic~=2.14",
+  "pyyaml~=6.0",
+  "psutil~=7.2",
+]
+
+[project.optional-dependencies]
+# Exactly one ONNX Runtime flavour may be installed (see [tool.uv].conflicts).
+cpu = ["onnxruntime~=1.32.0"]
+gpu = ["onnxruntime-gpu[cuda,cudnn]~=1.32.0", "nvidia-ml-py~=13.620"]
+
+[project.scripts]
+edgevision = "edgevision.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest~=9.2",
+  "pytest-cov~=7.1",
+  "ruff~=0.17.8",
+  "mypy~=2.5",
+  "pre-commit~=4.7",
+  "httpx~=0.29",
+  "onnx~=1.24",
+  "ml-dtypes",
+  "pycocotools~=2.0.11",
+  "matplotlib~=3.11",
+  "py-cpuinfo~=9.0",
+  "pip-licenses~=6.0",
+  "cyclonedx-bom~=9.0",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+conflicts = [[{ extra = "cpu" }, { extra = "gpu" }]]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/edgevision"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PT", "C4", "TID"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "tests"]
+warn_unreachable = true
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+markers = [
+  "model: needs real ONNX model files (skipped in CI)",
+  "gpu: needs an NVIDIA GPU with the CUDA execution provider",
+  "slow: long-running test (soak, envelope)",
+  "docker: needs a running Docker daemon",
+  "req(id): links a test to a requirement ID in docs/requirements.md",
+]
+
+[tool.coverage.run]
+source = ["edgevision"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
