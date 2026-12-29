@@ -3,29 +3,50 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 import pytest
+from tiny_onnx import write_manifest, yolo_like_model
 
 from edgevision.adapters.detectors.fake_detector import FakeDetector
+from edgevision.adapters.detectors.ort_yolo_detector import OrtYoloDetector
 from edgevision.domain.detections import Detections
 from edgevision.ports.interfaces import Detector
 
-DetectorFactory = Callable[[], Detector]
+DetectorFactory = Callable[[Path], Detector]
+
+
+def _tiny_ort_detector(head: str, folder: Path) -> Detector:
+    """OrtYoloDetector on a synthetic ONNX model with a verified manifest (no real weights)."""
+    if head == "raw":
+        pred = np.zeros((1, 6, 3), dtype=np.float32)
+        pred[0, :, 0] = (32, 32, 20, 20, 0.9, 0.0)
+        pred[0, :, 1] = (-5, 60, 30, 30, 0.0, 0.6)  # partly outside: must be clipped
+    else:
+        pred = np.zeros((1, 3, 6), dtype=np.float32)
+        pred[0, 0] = (22, 22, 42, 42, 0.9, 0)
+        pred[0, 1] = (-10, 50, 20, 70, 0.6, 1)
+    path = yolo_like_model(folder / f"tiny_{head}.onnx", pred, input_size=(64, 48))
+    write_manifest(path, head=head, class_names=["a", "b"])
+    return OrtYoloDetector(path)
+
 
 DETECTORS: dict[str, DetectorFactory] = {
-    "fake": lambda: FakeDetector(
+    "fake": lambda _: FakeDetector(
         script=[Detections.from_arrays([[10, 20, 50, 60], [0, 0, 159, 119]], [0.9, 0.4], [0, 2])],
         input_size=(320, 256),
     ),
+    "ort_raw": lambda folder: _tiny_ort_detector("raw", folder),
+    "ort_end2end": lambda folder: _tiny_ort_detector("end2end", folder),
 }
 
 IMAGE = np.random.default_rng(0).integers(0, 256, size=(120, 160, 3), dtype=np.uint8)
 
 
 @pytest.fixture(params=sorted(DETECTORS))
-def detector(request: pytest.FixtureRequest) -> Detector:
-    return DETECTORS[request.param]()
+def detector(request: pytest.FixtureRequest, tmp_path: Path) -> Detector:
+    return DETECTORS[request.param](tmp_path)
 
 
 def test_conforms_to_the_port(detector: Detector) -> None:

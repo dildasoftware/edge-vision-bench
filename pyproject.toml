@@ -77,11 +77,19 @@ ban-relative-imports = "all"
 python_version = "3.12"
 strict = true
 files = ["src", "tests"]
+mypy_path = "tests/helpers"
 warn_unreachable = true
+
+[[tool.mypy.overrides]]
+# onnxruntime ships neither type hints nor a py.typed marker (checked: 1.32.0); scipy's types
+# live in the separate scipy-stubs package, which we do not install (revisit in Sprint 6).
+module = ["onnxruntime", "onnxruntime.*", "scipy", "scipy.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 minversion = "9.0"
 testpaths = ["tests"]
+pythonpath = ["tests/helpers"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 markers = [
   "model: needs real ONNX model files (skipped in CI)",
