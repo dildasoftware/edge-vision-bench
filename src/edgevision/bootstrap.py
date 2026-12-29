@@ -28,6 +28,8 @@ from edgevision.core.clock import MonotonicClock
 from edgevision.domain.errors import ConfigError
 from edgevision.pipeline.runtime import Runtime, RuntimeParts
 from edgevision.ports.interfaces import Clock, Detector, FrameSource
+from edgevision.telemetry.forensics import TailForensics
+from edgevision.telemetry.system_monitor import SystemMonitor
 from edgevision.telemetry.trace_buffer import TraceRingBuffer
 from edgevision.telemetry.trace_writer import FanOutTraceSink, TraceCsvWriter
 from edgevision.vision.yolo_decode import DecodeParams
@@ -124,6 +126,18 @@ def detector_factory(
     return build
 
 
+def _system_context(monitor: SystemMonitor) -> dict[str, float | None]:
+    sample = monitor.latest()
+    if sample is None:
+        return {}
+    return {
+        "process_cpu_percent": sample.process_cpu_percent,
+        "system_cpu_percent": sample.system_cpu_percent,
+        "rss_mb": round(sample.rss_mb, 1),
+        "gpu_util_percent": sample.gpu_util_percent,
+    }
+
+
 def build_runtime(cfg: AppConfig, *, clock: Clock | None = None) -> Runtime:
     """Create sinks, factories and the `Runtime` for `cfg` (nothing is started yet)."""
     if cfg.tracker.kind != "none":
@@ -141,6 +155,17 @@ def build_runtime(cfg: AppConfig, *, clock: Clock | None = None) -> Runtime:
         else None
     )
     closers = [w.close for w in (jsonl, csv) if w is not None]
+    tel = cfg.telemetry
+    monitor = (
+        SystemMonitor(tel.system_monitor_interval_s, use_nvml=tel.use_nvml, clock=clock)
+        if tel.system_monitor
+        else None
+    )
+    forensics = TailForensics(
+        tel.forensics_k,
+        thumb_width=tel.forensics_thumb_width,
+        context=(lambda: _system_context(monitor)) if monitor is not None else None,
+    )
     parts = RuntimeParts(
         source_factory=source_factory(cfg.source, clock),
         detector_factory=detector_factory(cfg.detector, events, clock),
@@ -151,6 +176,8 @@ def build_runtime(cfg: AppConfig, *, clock: Clock | None = None) -> Runtime:
         closers=closers,
         requested_provider=cfg.detector.provider if cfg.detector.kind == "onnx" else "fake",
         gpu_provider_available=CUDA in available_providers(),
+        forensics=forensics,
+        monitor=monitor,
         extra={"recent_events": recent, "events_jsonl": jsonl, "trace_csv": csv},
     )
     return Runtime(cfg, parts)

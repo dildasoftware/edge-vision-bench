@@ -41,6 +41,12 @@ def format_summary(snap: RuntimeSnapshot, rss_mb: float) -> str:
         f"e2e p50 {_ms(snap.e2e_p50_ms)} p95 {_ms(snap.e2e_p95_ms)} "
         f"p99 {_ms(snap.e2e_p99_ms)} ms | "
         f"frames {snap.frames_processed} | reconnects {snap.reconnects} | rss {rss_mb:.0f} MB"
+        + (
+            f" | cpu {snap.process_cpu_percent:.0f}%"
+            if snap.process_cpu_percent is not None
+            else ""
+        )
+        + (f" | gpu {snap.gpu_util_percent:.0f}%" if snap.gpu_util_percent is not None else "")
     )
 
 
@@ -61,6 +67,7 @@ def run_headless(
     summary_jsonl: Path | None,
     quiet: bool = False,
     out: TextIO = sys.stdout,
+    forensics_out: Path | None = None,
 ) -> int:
     all_overrides = list(overrides)
     if source is not None:
@@ -92,7 +99,28 @@ def run_headless(
         print(f"start-up failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         return EXIT_FAILED
 
-    return _loop(runtime, duration_s, summary_jsonl, quiet, out)
+    code = _loop(runtime, duration_s, summary_jsonl, quiet, out)
+    _forensics(runtime, forensics_out, out)
+    return code
+
+
+def _forensics(runtime: Runtime, path: Path | None, out: TextIO, top: int = 5) -> None:
+    forensics = runtime.parts.forensics
+    if forensics is None:
+        return
+    report = forensics.report(thumbnails=path is not None)
+    if report["lines"]:
+        print(f"slowest frames (of {report['frames_seen']}):", file=out)
+        for line in report["lines"][:top]:
+            print(f"  {line}", file=out)
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+        print(f"forensics written to {path}", file=out)
+
+
+def _rss_mb(snap: RuntimeSnapshot, process: Any) -> float:
+    return snap.rss_mb if snap.rss_mb is not None else float(process.memory_info().rss / _MB)
 
 
 def _loop(
@@ -120,7 +148,7 @@ def _loop(
         while not stop.is_set():
             ended = runtime.wait(timeout=1.0)
             snap = runtime.snapshot()
-            rss_mb = process.memory_info().rss / _MB
+            rss_mb = _rss_mb(snap, process)
             if snap.state is not last_state:
                 print(
                     f"state -> {snap.state.value}" + (f" ({snap.failure})" if snap.failure else ""),

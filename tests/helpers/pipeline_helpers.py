@@ -17,6 +17,7 @@ from edgevision.domain.errors import SourceLostError, SourceOpenError
 from edgevision.domain.frame import Frame
 from edgevision.pipeline.runtime import Runtime, RuntimeParts
 from edgevision.ports.interfaces import Detector, FrameSource
+from edgevision.telemetry.forensics import TailForensics
 from edgevision.telemetry.trace_buffer import TraceRingBuffer
 from edgevision.telemetry.trace_writer import FanOutTraceSink
 
@@ -46,6 +47,7 @@ class PipelineHarness:
         self.events = InMemoryEventSink()
         self.traces = InMemoryTraceSink(capacity=100_000)
         self.ring = TraceRingBuffer(cfg.telemetry.ring_capacity)
+        self.forensics = TailForensics(cfg.telemetry.forensics_k)
         self.runtime = Runtime(
             cfg,
             RuntimeParts(
@@ -55,6 +57,7 @@ class PipelineHarness:
                 traces=FanOutTraceSink(self.ring, self.traces),
                 ring=self.ring,
                 clock=MonotonicClock(),
+                forensics=self.forensics,
             ),
         )
 

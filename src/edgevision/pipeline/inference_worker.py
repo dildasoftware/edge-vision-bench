@@ -22,6 +22,7 @@ from edgevision.domain.frame import Frame
 from edgevision.pipeline.channel import Channel
 from edgevision.pipeline.worker import FatalWorkerError, Worker
 from edgevision.ports.interfaces import Clock, Detector, EventSink, TraceSink, Tracker
+from edgevision.telemetry.forensics import TailForensics
 
 _NS_PER_S = 1_000_000_000
 
@@ -45,6 +46,7 @@ class InferenceWorker(Worker):
         events: EventSink,
         out: Channel[InferenceResult] | None = None,
         tracker: Tracker | None = None,
+        forensics: TailForensics | None = None,
         detector_factory: Callable[[], Detector] | None = None,
         clock: Clock | None = None,
         get_timeout_s: float = 0.5,
@@ -61,6 +63,7 @@ class InferenceWorker(Worker):
         self._traces = traces
         self._events = events
         self._tracker = tracker
+        self._forensics = forensics
         self._factory = detector_factory
         self._get_timeout_s = get_timeout_s
         self._max_errors = max_consecutive_errors
@@ -69,6 +72,7 @@ class InferenceWorker(Worker):
         self._consecutive_errors = 0
         self.frames = 0
         self.frame_errors = 0
+        self.forensics_errors = 0
         self.last_error: str | None = None
 
     def step(self) -> None:
@@ -100,6 +104,11 @@ class InferenceWorker(Worker):
         trace.n_tracks = 0 if tracks is None else len(tracks)
         self.frames += 1
         self._traces.record(trace)
+        if self._forensics is not None:
+            try:
+                self._forensics.offer(trace, frame.image)
+            except Exception:
+                self.forensics_errors += 1
         if self._out is not None:
             self._out.put(InferenceResult(frame, detections, tracks))
 

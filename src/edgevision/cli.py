@@ -54,6 +54,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--summary-jsonl", type=Path, default=None, help="also write the 1 Hz summaries as JSONL"
     )
     run.add_argument("--quiet", action="store_true", help="print only state changes and the end")
+    run.add_argument(
+        "--forensics-out",
+        type=Path,
+        default=None,
+        help="write the K slowest frames (stage breakdown, thumbnails) as JSON at the end",
+    )
     return parser
 
 
@@ -97,6 +103,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             duration_s=args.duration,
             summary_jsonl=args.summary_jsonl,
             quiet=args.quiet,
+            forensics_out=args.forensics_out,
         )
     parser.print_help()
     return EXIT_USAGE

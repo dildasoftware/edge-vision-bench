@@ -84,7 +84,11 @@ class PipelineConfig(_Section):
 
 class TelemetryConfig(_Section):
     ring_capacity: int = Field(1000, gt=0)
-    forensics_k: int = Field(20, gt=0)  # Sprint 4
+    forensics_k: int = Field(20, gt=0)
+    forensics_thumb_width: int = Field(160, gt=0)
+    system_monitor: bool = True
+    system_monitor_interval_s: float = Field(1.0, gt=0)
+    use_nvml: bool = True  # GPU fields stay empty when NVML is not available
     trace_csv: Path | None = None
     events_jsonl: Path | None = None
     max_buffered_records: int = Field(10_000, gt=0)

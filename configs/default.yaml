@@ -34,6 +34,11 @@ telemetry:
   ring_capacity: 1000
   trace_csv: null                     # e.g. runs/trace.csv for benchmarks
   events_jsonl: runs/events.jsonl
+  forensics_k: 20                     # slowest frames kept with stage breakdown (REQ-OBS-002)
+  forensics_thumb_width: 160
+  system_monitor: true                # CPU / RAM at 1 Hz
+  system_monitor_interval_s: 1.0
+  use_nvml: true                      # GPU fields stay empty without nvidia-ml-py or a driver
 
 supervisor:
   tick_hz: 2.0

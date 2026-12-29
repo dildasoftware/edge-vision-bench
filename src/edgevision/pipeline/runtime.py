@@ -24,6 +24,8 @@ from edgevision.pipeline.latest_slot import LatestSlot
 from edgevision.pipeline.supervisor import HealthTracker, Supervisor
 from edgevision.pipeline.unbounded_queue import UnboundedQueue
 from edgevision.ports.interfaces import Clock, Detector, EventSink, FrameSource, TraceSink
+from edgevision.telemetry.forensics import TailForensics
+from edgevision.telemetry.system_monitor import SystemMonitor
 from edgevision.telemetry.trace_buffer import TraceRingBuffer
 
 _NS_PER_S = 1_000_000_000
@@ -41,6 +43,8 @@ class RuntimeParts:
     closers: Sequence[Callable[[], None]] = ()
     requested_provider: str = "cpu"
     gpu_provider_available: bool = False
+    forensics: TailForensics | None = None
+    monitor: SystemMonitor | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -67,6 +71,12 @@ class RuntimeSnapshot:
     e2e_p95_ms: float | None
     e2e_p99_ms: float | None
     stages_p95_ms: dict[str, float]
+    process_cpu_percent: float | None = None
+    system_cpu_percent: float | None = None
+    rss_mb: float | None = None
+    gpu_util_percent: float | None = None
+    gpu_memory_used_mb: float | None = None
+    gpu_status: str | None = None
 
 
 class Runtime:
@@ -125,6 +135,7 @@ class Runtime:
             self.channel,
             traces=self.parts.traces,
             events=self.parts.events,
+            forensics=self.parts.forensics,
             detector_factory=self.parts.detector_factory,
             clock=self.clock,
             get_timeout_s=self.cfg.pipeline.get_timeout_s,
@@ -155,6 +166,9 @@ class Runtime:
             self._close()
             raise
         self._first_detector = detector
+        if self.parts.monitor is not None:
+            self.parts.monitor.sample()
+            self.parts.monitor.start()
         src = self.cfg.source
         stuck_basis = max(src.read_timeout_s, src.open_timeout_s)
         self.supervisor = Supervisor(
@@ -191,6 +205,8 @@ class Runtime:
                 return
             self._closed = True
         self.channel.close()
+        if self.parts.monitor is not None:
+            self.parts.monitor.stop()
         for closer in self.parts.closers:
             try:
                 closer()
@@ -211,6 +227,8 @@ class Runtime:
         depth = (
             self.channel.depth if isinstance(self.channel, UnboundedQueue) else int(stats.pending)
         )
+        monitor = self.parts.monitor
+        system = monitor.latest() if monitor is not None else None
         return RuntimeSnapshot(
             state=self.health.state,
             reasons=tuple(sorted(self.health.reasons)),
@@ -233,4 +251,10 @@ class Runtime:
             e2e_p95_ms=e2e.p95 if e2e else None,
             e2e_p99_ms=e2e.p99 if e2e else None,
             stages_p95_ms=window.stages_p95_ms,
+            process_cpu_percent=system.process_cpu_percent if system else None,
+            system_cpu_percent=system.system_cpu_percent if system else None,
+            rss_mb=system.rss_mb if system else None,
+            gpu_util_percent=system.gpu_util_percent if system else None,
+            gpu_memory_used_mb=system.gpu_memory_used_mb if system else None,
+            gpu_status=monitor.gpu_status if monitor is not None else None,
         )
