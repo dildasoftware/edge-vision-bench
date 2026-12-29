@@ -1,0 +1,49 @@
+{
+  "experiment": "instrumentation overhead (plan S4)",
+  "costs": {
+    "empty_interval": {
+      "name": "empty_interval",
+      "samples": 200000,
+      "p50_us": 0.066,
+      "p99_us": 0.089,
+      "max_us": 31.267,
+      "mean_us": 0.06930568499999999
+    },
+    "stamp": {
+      "name": "stamp",
+      "samples": 20000,
+      "p50_us": 0.088,
+      "p99_us": 0.1230099999999984,
+      "max_us": 2.531,
+      "mean_us": 0.09200699999999998
+    },
+    "ring_record": {
+      "name": "ring_record",
+      "samples": 20000,
+      "p50_us": 0.925,
+      "p99_us": 1.5070399999999935,
+      "max_us": 10.931,
+      "mean_us": 0.9688288499999999
+    },
+    "forensics_offer_fast_path": {
+      "name": "forensics_offer_fast_path",
+      "samples": 20000,
+      "p50_us": 0.403,
+      "p99_us": 0.8010099999999984,
+      "max_us": 11.947,
+      "mean_us": 0.41983459999999995
+    }
+  },
+  "per_frame_p50_us": 1.944,
+  "target_empty_interval_p50_us": 5.0,
+  "empty_interval_within_target": true,
+  "environment": {
+    "edgevision": "0.1.0",
+    "python": "3.12.13",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "cpu_logical": 2,
+    "cpu_physical": 2,
+    "date_utc": "2026-12-29T15:56:50Z"
+  }
+}
