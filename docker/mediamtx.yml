@@ -1,0 +1,21 @@
+# Minimal MediaMTX config for the RTSP test bench (keys checked against the mediamtx.yml shipped
+# with MediaMTX v1.23.0). Only plain RTSP over TCP is enabled.
+logLevel: info
+
+rtsp: true
+rtspTransports: [tcp]
+rtspEncryption: "no"
+rtspAddress: :8554
+
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+moq: false
+api: false
+metrics: false
+pprof: false
+playback: false
+
+paths:
+  all_others:
