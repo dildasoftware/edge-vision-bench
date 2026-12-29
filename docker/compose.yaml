@@ -1,0 +1,56 @@
+# RTSP test bench: MediaMTX plus a publisher that loops a test pattern (plan S3).
+#
+#   docker compose -f docker/compose.yaml up -d
+#   uv run edgevision run --config configs/default.yaml --source rtsp://localhost:8554/test --headless
+#   docker compose -f docker/compose.yaml stop mediamtx     # watch RECONNECTING ...
+#   docker compose -f docker/compose.yaml start mediamtx    # ... and recovery
+#   docker compose -f docker/compose.yaml pause mediamtx    # a stalled server (read timeout path)
+#
+# Image tags follow MediaMTX's scheme <version> / <version>-ffmpeg. 1.23.0 is pinned to match the
+# binary tested locally (v1.23.0, 2026-12-21); the CI "compose" job pulls them, which is what
+# verifies that both tags exist.
+name: edge-vision-bench
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.23.0
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "127.0.0.1:8554:8554"  # RTSP over TCP only (see mediamtx.yml); local machine only
+    restart: unless-stopped
+
+  publisher:
+    # The -ffmpeg variant of the same image is used only for its ffmpeg binary.
+    image: bluenviron/mediamtx:1.23.0-ffmpeg
+    entrypoint: ["ffmpeg"]
+    command:
+      - -hide_banner
+      - -loglevel
+      - error
+      - -re
+      - -f
+      - lavfi
+      - -i
+      - testsrc2=size=1280x720:rate=30
+      # To stream your own video instead, mount it and replace the three lines above with:
+      #   -stream_loop -1 -re -i /media/sample.mp4
+      - -c:v
+      - libx264
+      - -preset
+      - ultrafast
+      - -tune
+      - zerolatency
+      - -g
+      - "30"
+      - -pix_fmt
+      - yuv420p
+      - -f
+      - rtsp
+      - -rtsp_transport
+      - tcp
+      - rtsp://mediamtx:8554/test
+    depends_on:
+      - mediamtx
+    # ffmpeg exits when MediaMTX goes away; Docker restarts it, which republishes the stream.
+    restart: unless-stopped

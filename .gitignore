@@ -29,3 +29,7 @@ runs/
 .DS_Store
 Thumbs.db
 .venvs/
+
+# TLS material MediaMTX can auto-generate in its working directory
+auto.key
+auto.crt
