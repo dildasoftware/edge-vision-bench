@@ -57,14 +57,15 @@ if (-not (Test-Path $tools)) {
 foreach ($m in "yolo26n_end2end_640.onnx", "yolo26n_raw_640.onnx") {
     if (-not (Test-Path "models\$m")) { Run $tools @("scripts\export_onnx.py", "--imgsz", "640"); break }
 }
-git diff --quiet -- models\manifest.json
-if ($LASTEXITCODE -ne 0) {
-    git checkout -- models\manifest.json
-    Fail "Export manifest'i degistirdi; Windows'ta export ayni byte'lari uretmiyor. Bunu Claude'a bildir."
-}
+# The export rewrites models\manifest.json; the committed copy is the reference. Put it back and
+# let verify-model compare the new .onnx files' SHA-256 with it (line endings do not matter).
+git checkout -- models\manifest.json
+if ($LASTEXITCODE -ne 0) { Fail "models\manifest.json geri alinamadi." }
 foreach ($m in "yolo26n_end2end_640.onnx", "yolo26n_raw_640.onnx") {
     uv run edgevision verify-model "models\$m"
-    if ($LASTEXITCODE -ne 0) { Fail "models\$m manifest ile eslesmiyor. Bunu Claude'a bildir (manifest'i elle degistirme)." }
+    if ($LASTEXITCODE -ne 0) {
+        Fail "models\$m hash'i manifest ile eslesmiyor: Windows'ta export ayni byte'lari uretmiyor. Claude'a bildir (manifest'i elle degistirme)."
+    }
 }
 
 Step "3/8 COCO val2017 + annotations (yaklasik 1 GB)"

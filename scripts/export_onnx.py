@@ -140,7 +140,9 @@ def main() -> None:
         print(f"{target}: {manifest['models'][target.name]['outputs']}")
 
     manifest["generated_by"] = "scripts/export_onnx.py"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )  # LF on Windows too
     print(f"wrote {manifest_path}")
 
 
