@@ -89,6 +89,11 @@ Smoke numbers on coco128 (128 train2017 images; calibration images overlap the e
   i5-14500HX lists extensions only up to AVX2, so whether it reports AVX-VNNI is
   **[to be verified]** from the CPU flags in the first manifest. If it does not, U8S8 may
   saturate and the S8S8 vs U8S8 comparison must be repeated there before H1 is judged.
+- First outside sign: on a GitHub Actions runner (CPU flags not recorded) the tiny-model test
+  in `tests/unit/test_quantize.py` showed one box value off by about 14 % after U8S8
+  quantization, where the build VM stayed within 5 %. This fits the documented saturation, but
+  the runner's VNNI support was not checked, so it is a hint, not proof. INT8 mAP on the laptop
+  settles it for the target.
 - The latency budgets in `configs/budgets.yaml` stay `null` (reported as UNSET, never as a pass)
   until the first official run on the laptop; the owner fixes them from those numbers.
 - coco128 is licensed GPL-3.0 by its distributor and COCO images carry their own terms; neither
