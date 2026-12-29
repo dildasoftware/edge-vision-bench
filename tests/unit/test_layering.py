@@ -1,6 +1,10 @@
 """Dependency rule (plan §2.1, principle 1): inner layers never import outer layers.
 
-domain  <- ports <- core / vision / pipeline / telemetry / rules / bench <- adapters <- app
+domain  <- ports <- core / vision / pipeline / telemetry / rules <- adapters <- app
+
+The app ring is the composition root and its drivers: bootstrap, headless, bench, api and cli.
+`bench` drives real detectors and the real pipeline, so it sits in the app ring next to
+`headless` (ADR-0009); only the CLI may import it.
 """
 
 from __future__ import annotations
@@ -33,6 +37,7 @@ OUTER = (
     "edgevision.cli",
     "edgevision.bootstrap",
     "edgevision.headless",
+    "edgevision.bench",
 )
 
 RULES: dict[str, LayerRule] = {
@@ -57,6 +62,7 @@ RULES: dict[str, LayerRule] = {
             "edgevision.bench",
         ),
     ),
+    "bench": LayerRule(None, forbidden_internal=("edgevision.api", "edgevision.cli")),
 }
 
 
@@ -106,6 +112,6 @@ def test_every_layer_respects_the_dependency_rule() -> None:
 
 def test_every_package_directory_has_a_rule() -> None:
     packages = {p.name for p in SRC.iterdir() if p.is_dir() and not p.name.startswith("__")}
-    # api and bench arrive in later sprints; they sit at the outer ring and get rules then.
-    unruled = packages - set(RULES) - {"api", "bench"}
+    # api arrives in Sprint 7; it sits at the outer ring and gets its rule then.
+    unruled = packages - set(RULES) - {"api"}
     assert unruled == set()

@@ -3,7 +3,7 @@
 
 PYTEST_CI_MARKERS = not model and not gpu and not slow and not docker and not rtsp
 
-.PHONY: sync lint format typecheck test test-all cov docker-cpu docker-offline-check licenses compose-smoke h4
+.PHONY: sync lint format typecheck test test-all cov docker-cpu docker-offline-check licenses compose-smoke h4 bench-smoke bench
 
 sync:
 	uv sync --extra cpu
@@ -42,3 +42,9 @@ compose-smoke:
 
 h4:
 	uv run python scripts/h4_queue_experiment.py --duration 20 --out results/h4
+
+bench-smoke:
+	uv run edgevision bench --plan configs/bench_smoke_coco128.yaml --quick
+
+bench:
+	uv run edgevision bench --plan configs/bench_cpu.yaml

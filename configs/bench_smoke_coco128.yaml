@@ -1,0 +1,30 @@
+# Tool-chain smoke test on coco128 (128 train2017 images). NOT a benchmark: the calibration
+# images overlap the evaluation images and the sample is tiny. Used on the build VM and in CI-like
+# checks to prove that bench -> results -> report works end to end. Run with --quick.
+name: smoke-coco128
+provider: cpu
+threads: [null]
+runs_per_variant: 2
+warmup_calls: 10
+min_samples: 64
+min_seconds: 0
+cooldown_s: 0
+modes: [micro, offline, live]
+variants:
+  - name: e2e_fp32
+    model: models/yolo26n_end2end_640.onnx
+  - name: e2e_int8
+    model: models/local/yolo26n_end2end_640_int8_u8s8_pc_minmax_100.onnx
+    baseline: e2e_fp32
+  - name: raw_fp32
+    model: models/yolo26n_raw_640.onnx
+  - name: raw_int8
+    model: models/local/yolo26n_raw_640_int8_u8s8_pc_minmax_100.onnx
+    baseline: raw_fp32
+pipeline:
+  source: "images:data/coco128/images/train2017?limit=128"
+  frames: 128
+  live_fps: 10
+accuracy:
+  images: data/coco128/images/train2017
+  annotations: data/coco128/annotations_coco128.json

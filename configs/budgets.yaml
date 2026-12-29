@@ -1,0 +1,14 @@
+# Budget contract (REQ-PERF-002, REQ-PERF-003). `edgevision bench` and `edgevision report` check
+# measured numbers against these limits. A limit left null is reported as UNSET, never as a pass.
+#
+# The two latency limits are fixed together with the project owner after the first official
+# measurement on the target laptop (plan S5); until then they stay null on purpose.
+detect_e2e_p95_ms: null        # live pipeline at the camera rate, capture -> rules done, p95
+model_p90_ms: null             # micro benchmark, session.run only, p90
+max_map_drop_points: 1.5       # REQ-PERF-003: INT8 may lose at most 1.5 mAP50-95 points vs FP32
+fp32_map_tolerance_points: 1.0 # FP32 on full COCO val2017 must land within 1.0 point of the published value
+# Published YOLO26n COCO val2017 mAP50-95 at 640 (Ultralytics YOLO26 docs), per output head.
+# Only meaningful on the full val2017 set (5000 images).
+published_map50_95:
+  raw: 40.9
+  end2end: 40.1

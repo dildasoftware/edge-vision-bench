@@ -1,0 +1,19 @@
+# Thread sweep on the hybrid CPU (6 P-cores + 8 E-cores on the target laptop): where does adding
+# ONNX Runtime intra-op threads stop helping, and does spilling onto E-cores widen the tail?
+# Micro benchmark only, three runs per point, so it finishes in about an hour.
+name: cpu-threads
+provider: cpu
+threads: [1, 2, 4, 6, 8, 12]
+runs_per_variant: 3
+warmup_calls: 50
+min_samples: 1024
+min_seconds: 30
+cooldown_s: 30
+modes: [micro]
+variants:
+  - name: e2e_fp32
+    model: models/yolo26n_end2end_640.onnx
+  - name: e2e_int8
+    model: models/local/yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx
+    baseline: e2e_fp32
+budgets: configs/budgets.yaml

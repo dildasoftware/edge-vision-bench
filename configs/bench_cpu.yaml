@@ -1,0 +1,32 @@
+# Official CPU benchmark plan for the target laptop (plan S5, Experiment B).
+# Run from the repository root:  uv run edgevision bench --plan configs/bench_cpu.yaml
+# Prerequisites (docs/benchmark-protocol.md): COCO val2017 + annotations under data/coco/,
+# the INT8 variants built by scripts/quantize.py into models/local/, laptop on AC power.
+name: cpu-main
+provider: cpu
+threads: [null]            # null = physical cores - 2 (the runtime default); see bench_cpu_threads.yaml
+runs_per_variant: 5        # ABAB order: A B C D, A B C D, ...
+warmup_calls: 50
+min_samples: 1024          # a run lasts >= 1024 samples AND >= 60 s
+min_seconds: 60
+cooldown_s: 60
+modes: [micro, offline, live]
+variants:
+  - name: e2e_fp32
+    model: models/yolo26n_end2end_640.onnx
+  - name: e2e_int8
+    model: models/local/yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx
+    baseline: e2e_fp32
+  - name: raw_fp32
+    model: models/yolo26n_raw_640.onnx
+  - name: raw_int8
+    model: models/local/yolo26n_raw_640_int8_u8s8_pc_minmax_300.onnx
+    baseline: raw_fp32
+pipeline:
+  source: "images:data/coco/val2017?limit=1024"
+  frames: 1024
+  live_fps: 30            # camera rate for the live run (REQ-PERF-002 budget is checked here)
+accuracy:
+  images: data/coco/val2017
+  annotations: data/coco/annotations/instances_val2017.json
+budgets: configs/budgets.yaml
