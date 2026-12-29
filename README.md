@@ -28,6 +28,7 @@ failure — on constrained hardware, with no network at runtime.
 | 1 | Domain model, ports, `LatestSlot`, backoff, statistics, fakes | done |
 | 2 | ONNX export, letterbox, NMS, decoding, `OrtYoloDetector`, golden test vs Ultralytics, GIL experiment | done |
 | 3 | File/RTSP/webcam sources, capture and inference workers, supervisor, `edgevision run --headless`, MediaMTX bench, H4 experiment | done (Windows read-timeout probe pending) |
+| 4 | System monitor (psutil, optional NVML), slowest-frame forensics, cost of the instrumentation | done |
 
 Sprint 2 evidence: on 20 inputs our ONNX Runtime pipeline reproduces Ultralytics' own predictions
 exactly for both heads (IoU 1.0, score difference 0); our NMS matches a brute-force reference on
@@ -40,6 +41,12 @@ by design and keeps p99 frame age near 84 ms, while an unbounded queue lets it g
 (`docs/adr/0007-sources-reconnect-and-stuck-reads.md`).
 
 ![H4: frame age with a capacity-1 slot vs an unbounded queue](results/h4/h4_frame_age.png)
+
+Sprint 4 evidence: an injected 300 ms stall is reported as the slowest frame with `inference` as
+its dominant stage; frames that only waited behind it point back to it (`blocked_by`). Recording
+seven stamps plus the bookkeeping costs about 2 us per frame
+([`results/overhead/`](results/overhead/instrumentation.json)). Add
+`--forensics-out runs/forensics.json` to a run to get the 20 slowest frames with thumbnails.
 
 ## Running the pipeline
 
