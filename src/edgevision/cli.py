@@ -1,7 +1,8 @@
 """Command-line entry point (`edgevision`).
 
-Commands so far: `version` (Sprint 0) and `verify-model` (Sprint 2). `run`, `bench`, `eval`,
-`report` and `envelope` are added in later sprints (plan §2.3).
+Commands so far: `version` (Sprint 0), `verify-model` (Sprint 2) and `run --headless`
+(Sprint 3). The web dashboard behind plain `run` arrives in Sprint 7; `bench`, `eval`, `report`
+and `envelope` in later sprints (plan §2.3).
 """
 
 from __future__ import annotations
@@ -14,8 +15,10 @@ from pathlib import Path
 from edgevision import __version__
 
 EXIT_OK = 0
+EXIT_FAILED = 1
 EXIT_USAGE = 2
 EXIT_INTEGRITY = 3
+EXIT_BACKEND = 4
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -34,6 +37,23 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument(
         "--manifest", type=Path, default=None, help="manifest path (default: next to the model)"
     )
+    run = subcommands.add_parser("run", help="run the pipeline")
+    run.add_argument("--config", type=Path, default=None, help="YAML config file")
+    run.add_argument("--source", default=None, help="override source.uri")
+    run.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="override a config value, e.g. --set detector.provider=cpu (repeatable)",
+    )
+    run.add_argument("--headless", action="store_true", help="no web UI; 1 Hz console summary")
+    run.add_argument("--duration", type=float, default=None, help="stop after this many seconds")
+    run.add_argument(
+        "--summary-jsonl", type=Path, default=None, help="also write the 1 Hz summaries as JSONL"
+    )
+    run.add_argument("--quiet", action="store_true", help="print only state changes and the end")
     return parser
 
 
@@ -64,6 +84,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_OK
     if args.command == "verify-model":
         return _verify_model(args.model, args.manifest)
+    if args.command == "run":
+        if not args.headless:
+            print("the web dashboard arrives in Sprint 7; use --headless", file=sys.stderr)
+            return EXIT_USAGE
+        from edgevision.headless import run_headless  # lazy: loads OpenCV and ONNX Runtime
+
+        return run_headless(
+            config=args.config,
+            source=args.source,
+            overrides=args.overrides,
+            duration_s=args.duration,
+            summary_jsonl=args.summary_jsonl,
+            quiet=args.quiet,
+        )
     parser.print_help()
     return EXIT_USAGE
 

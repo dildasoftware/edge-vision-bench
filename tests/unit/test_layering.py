@@ -27,7 +27,13 @@ class LayerRule:
     allowed_third_party: frozenset[str] | None = None
 
 
-OUTER = ("edgevision.adapters", "edgevision.api", "edgevision.cli")
+OUTER = (
+    "edgevision.adapters",
+    "edgevision.api",
+    "edgevision.cli",
+    "edgevision.bootstrap",
+    "edgevision.headless",
+)
 
 RULES: dict[str, LayerRule] = {
     "domain": LayerRule(("edgevision.domain",), allowed_third_party=frozenset({"numpy"})),
