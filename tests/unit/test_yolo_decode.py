@@ -143,3 +143,22 @@ def test_defaults_are_the_ultralytics_predict_defaults() -> None:
         1000,
         30000,
     )
+
+
+def test_multi_label_keeps_every_class_above_the_threshold() -> None:
+    """Ultralytics validation (multi_label=True): one anchor may yield one box per class."""
+    pred = np.zeros((1, 4 + 3, 2), dtype=np.float32)
+    pred[0, :4, 0] = (50, 50, 20, 20)
+    pred[0, 4:, 0] = (0.9, 0.6, 0.0005)  # classes 0 and 1 above conf, class 2 below
+    pred[0, :4, 1] = (10, 10, 4, 4)
+    pred[0, 4:, 1] = (0.0, 0.0, 0.3)
+    single = decode_raw(pred, DecodeParams(conf_threshold=0.001, iou_threshold=0.7))
+    multi = decode_raw(
+        pred, DecodeParams(conf_threshold=0.001, iou_threshold=0.7, multi_label=True)
+    )
+    assert sorted(single.class_ids.tolist()) == [0, 2]
+    scores = [round(float(v), 3) for v in multi.scores]
+    pairs = sorted(zip(multi.class_ids.tolist(), scores, strict=True))
+    assert pairs == [(0, 0.9), (1, 0.6), (2, 0.3)]
+    # NMS is per class, so the two boxes of anchor 0 (same coordinates) both survive.
+    np.testing.assert_allclose(multi.boxes[multi.class_ids == 1][0], (40, 40, 60, 60))

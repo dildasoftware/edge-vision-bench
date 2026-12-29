@@ -8,8 +8,12 @@ exported files with ONNX Runtime (``models/manifest.json``):
 * ``end2end`` -- ``(1, K, 6)`` = ``(1, 1000, 6)``: ``x1, y1, x2, y2, score, class`` from the
   NMS-free one-to-one head, sorted by score. No NMS.
 
-Both decoders reproduce ``ultralytics.utils.nms.non_max_suppression`` (8.4.265) for one image
-with ``multi_label=False``: a candidate must have score strictly greater than ``conf_threshold``.
+Both decoders reproduce ``ultralytics.utils.nms.non_max_suppression`` (8.4.265) for one image:
+a candidate must have a score strictly greater than ``conf_threshold``. Prediction uses
+``multi_label=False`` (one class per anchor, the best one). Ultralytics' *validator* uses
+``multi_label=True`` for the raw head (every class above the threshold becomes its own candidate
+box), so accuracy evaluation sets ``DecodeParams(multi_label=True)`` to follow the published
+protocol. The end-to-end head is unaffected.
 """
 
 from __future__ import annotations
@@ -41,6 +45,7 @@ class DecodeParams:
     max_det: int = 1000
     max_nms: int = 30000
     agnostic: bool = False
+    multi_label: bool = False  # raw head only; Ultralytics validation uses True
 
     def __post_init__(self) -> None:
         if not 0.0 <= self.conf_threshold <= 1.0:
@@ -81,13 +86,20 @@ def decode_raw(output: npt.NDArray[Any], params: DecodeParams) -> DecodedBoxes:
     class_scores = pred[4:]
     best = class_scores.max(axis=0)
     candidates = np.flatnonzero(best > params.conf_threshold)
-    scores = best[candidates].astype(np.float32)
-    class_ids = class_scores[:, candidates].argmax(axis=0).astype(np.int32)
     xywh = pred[:4, candidates].T.astype(np.float32)
     half = xywh[:, 2:] / 2
     boxes = np.concatenate((xywh[:, :2] - half, xywh[:, :2] + half), axis=1)
+    if params.multi_label:
+        # Row-major (anchor, class) pairs above the threshold, as torch.where in Ultralytics.
+        rows, cols = np.nonzero(np.greater(class_scores[:, candidates].T, params.conf_threshold))
+        boxes = boxes[rows]
+        scores = class_scores[cols, candidates[rows]].astype(np.float32)
+        class_ids = cols.astype(np.int32)
+    else:
+        scores = best[candidates].astype(np.float32)
+        class_ids = class_scores[:, candidates].argmax(axis=0).astype(np.int32)
 
-    if candidates.size > params.max_nms:
+    if scores.size > params.max_nms:
         top = np.argsort(-scores, kind="stable")[: params.max_nms]
         boxes, scores, class_ids = boxes[top], scores[top], class_ids[top]
     keep = batched_nms(
