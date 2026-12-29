@@ -25,6 +25,7 @@ class _Section(BaseModel):
 
 class SourceConfig(_Section):
     #: ``file:<path>``, ``rtsp://...``, ``rtsps://...``, ``webcam:<index>``,
+    #: ``images:<dir>`` (optional ``?limit=N&fps=F``; fps paces live mode, default 30),
     #: ``synthetic:`` (optional query, e.g. ``synthetic:?fps=30&n_frames=300``).
     uri: str = "synthetic:"
     mode: Literal["live", "offline"] = "live"

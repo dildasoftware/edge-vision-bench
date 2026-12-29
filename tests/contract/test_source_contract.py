@@ -15,6 +15,7 @@ import pytest
 from pipeline_helpers import FakeVideoCapture
 
 from edgevision.adapters.sources.file_source import FileSource
+from edgevision.adapters.sources.image_folder_source import ImageFolderSource
 from edgevision.adapters.sources.rtsp_source import RtspSource
 from edgevision.adapters.sources.synthetic_source import SyntheticSource
 from edgevision.adapters.sources.webcam_source import WebcamSource
@@ -33,6 +34,15 @@ def _video(folder: Path, n_frames: int = 10) -> Path:
     return path
 
 
+def _stills(folder: Path, n: int = 7) -> Path:
+    target = folder / "stills"
+    target.mkdir()
+    for i in range(n):
+        cv2.imwrite(str(target / f"{i:03d}.png"), np.full((40, 60, 3), i * 30, dtype=np.uint8))
+    (target / "notes.txt").write_text("not an image", encoding="utf-8")
+    return target
+
+
 SOURCES: dict[str, tuple[SourceFactory, int | None]] = {
     "synthetic": (
         lambda _: SyntheticSource(
@@ -41,6 +51,7 @@ SOURCES: dict[str, tuple[SourceFactory, int | None]] = {
         10,
     ),
     "file": (lambda folder: FileSource(_video(folder)), 10),
+    "images": (lambda folder: ImageFolderSource(_stills(folder)), 7),
     # Live sources end with SourceLostError, not EndOfStream; the fakes deliver 50 frames.
     "rtsp": (
         lambda _: RtspSource("rtsp://contract/test", capture_factory=lambda: FakeVideoCapture(50)),

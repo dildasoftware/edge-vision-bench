@@ -20,6 +20,7 @@ from edgevision.adapters.detectors.ort_yolo_detector import OrtYoloDetector
 from edgevision.adapters.sinks.jsonl_event_sink import FanOutEventSink, JsonlEventSink
 from edgevision.adapters.sinks.memory_sinks import InMemoryEventSink
 from edgevision.adapters.sources.file_source import FileSource
+from edgevision.adapters.sources.image_folder_source import ImageFolderSource
 from edgevision.adapters.sources.rtsp_source import RtspSource
 from edgevision.adapters.sources.synthetic_source import SyntheticSource
 from edgevision.adapters.sources.webcam_source import WebcamSource
@@ -60,6 +61,20 @@ def source_factory(cfg: SourceConfig, clock: Clock) -> Callable[[], FrameSource]
     if uri.startswith("file:"):
         path = Path(uri.removeprefix("file:"))
         return lambda: FileSource(path, paced=live, loop=cfg.loop, clock=clock)
+    if uri.startswith("images:"):
+        parts = urlsplit(uri.removeprefix("images:"))
+        folder = Path(parts.path)
+        query = parse_qs(parts.query)
+        try:
+            limit = int(query["limit"][-1]) if "limit" in query else None
+            fps = float(query["fps"][-1]) if "fps" in query else 30.0
+        except ValueError as exc:
+            raise ConfigError(f"source.uri: limit and fps must be numbers in {uri!r}") from exc
+        if fps <= 0:
+            raise ConfigError(f"source.uri: fps must be positive in {uri!r}")
+        return lambda: ImageFolderSource(
+            folder, limit=limit, paced=live, fps=fps, loop=cfg.loop, clock=clock
+        )
     if uri.startswith("webcam:"):
         index_text = uri.removeprefix("webcam:") or "0"
         if not index_text.isdigit():
@@ -69,7 +84,8 @@ def source_factory(cfg: SourceConfig, clock: Clock) -> Callable[[], FrameSource]
     if uri.startswith("synthetic:"):
         return _synthetic(uri, live, clock)
     raise ConfigError(
-        f"source.uri {uri!r}: expected rtsp://, rtsps://, file:<path>, webcam:<n> or synthetic:"
+        f"source.uri {uri!r}: expected rtsp://, rtsps://, file:<path>, images:<dir>, webcam:<n> "
+        "or synthetic:"
     )
 
 
