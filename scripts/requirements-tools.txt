@@ -1,0 +1,11 @@
+# Tools environment (ADR-0006). Never install these into the runtime/dev environment:
+# ultralytics requires opencv-python, which conflicts with opencv-python-headless.
+#
+#   uv venv .venvs/tools --python 3.12
+#   uv pip install --python .venvs/tools/bin/python -r scripts/requirements-tools.txt
+#
+# Used only by scripts/export_onnx.py and scripts/make_golden.py.
+ultralytics==8.4.265
+torch==2.16.0
+onnx==1.24.0
+onnxruntime==1.32.0
