@@ -84,8 +84,12 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 # onnxruntime ships neither type hints nor a py.typed marker (checked: 1.32.0); scipy's types
 # live in the separate scipy-stubs package, psutil's and PyYAML's in types-psutil and
-# types-PyYAML; none is installed (revisit when a sprint relies on their types).
-module = ["onnxruntime", "onnxruntime.*", "scipy", "scipy.*", "psutil", "yaml"]
+# types-PyYAML; none is installed (revisit when a sprint relies on their types). pycocotools and
+# py-cpuinfo (Sprint 5, dev group only) ship no types either.
+module = [
+  "onnxruntime", "onnxruntime.*", "scipy", "scipy.*", "psutil", "yaml",
+  "pycocotools", "pycocotools.*", "cpuinfo",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
