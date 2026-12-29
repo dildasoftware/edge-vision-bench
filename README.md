@@ -20,14 +20,35 @@ failure — on constrained hardware, with no network at runtime.
 - **Graceful degradation.** When the latency budget is breached for long enough, the pipeline
   steps down a degradation ladder with hysteresis instead of falling behind.
 
+## Progress
+
+| Sprint | Content | State |
+| --- | --- | --- |
+| 0 | Skeleton, tooling, ADRs, CI, CPU Docker image (`--network none`) | done |
+| 1 | Domain model, ports, `LatestSlot`, backoff, statistics, fakes | done |
+| 2 | ONNX export, letterbox, NMS, decoding, `OrtYoloDetector`, golden test vs Ultralytics, GIL experiment | done |
+
+Sprint 2 evidence: on 20 inputs our ONNX Runtime pipeline reproduces Ultralytics' own predictions
+exactly for both heads (IoU 1.0, score difference 0); our NMS matches a brute-force reference on
+1,000 random cases and OpenCV's `NMSBoxes`; `InferenceSession.run` was shown to release the GIL
+(`docs/adr/0002-thread-slot-model.md`).
+
 ## Development quickstart
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync --extra cpu      # runtime + dev tools, CPU build of ONNX Runtime
-uv run pytest            # unit and contract tests
+uv run pytest -m "not model and not gpu and not slow and not docker"   # what CI runs
 uv run edgevision version
+```
+
+Model files are not committed. To export them and run the tests that need them, see
+[`models/README.md`](models/README.md), then:
+
+```bash
+uv run edgevision verify-model models/yolo26n_raw_640.onnx
+uv run pytest -m model
 ```
 
 ## Documentation
