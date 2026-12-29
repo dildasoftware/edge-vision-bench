@@ -1,0 +1,39 @@
+{
+  "experiment": "Sprint 3 soak: 10 min live RTSP with the real model (REQ-REL-002 is the 30 min version, Sprint 9)",
+  "setup": "local MediaMTX v1.23.0 + ffmpeg testsrc2 640x480 @ 30 FPS on the same VM; configs/default.yaml; detector yolo26n_end2end_640.onnx; CPU provider (auto fell back, CUDA not installed)",
+  "duration_s": 600,
+  "rss": {
+    "samples": 541,
+    "minutes": 9.01,
+    "rss_mb_first": 196.6,
+    "rss_mb_last": 196.7,
+    "rss_mb_max": 196.8,
+    "slope_mb_per_min": 0.0059,
+    "limit_mb_per_min": 1.0,
+    "pass": true
+  },
+  "frames": {
+    "frames_captured": 17994,
+    "frames_processed": 8257,
+    "frames_dropped": 9736,
+    "drop_rate": 0.5410692453039903,
+    "frame_errors": 0,
+    "reconnects": 0,
+    "restarts": 0
+  },
+  "final_window": {
+    "fps": 16.5,
+    "e2e_p50_ms": 78.993588,
+    "e2e_p95_ms": 93.2089256,
+    "e2e_p99_ms": 94.296024
+  },
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "cpu_logical": 2,
+    "cpu_physical": 2,
+    "opencv": "5.1.0",
+    "onnxruntime": "1.32.0",
+    "note": "2-vCPU cloud build VM shared with the publisher and MediaMTX; latency numbers are not benchmarks"
+  }
+}
