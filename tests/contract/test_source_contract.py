@@ -7,28 +7,55 @@ endless sources).
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
+from pipeline_helpers import FakeVideoCapture
 
+from edgevision.adapters.sources.file_source import FileSource
+from edgevision.adapters.sources.rtsp_source import RtspSource
 from edgevision.adapters.sources.synthetic_source import SyntheticSource
+from edgevision.adapters.sources.webcam_source import WebcamSource
 from edgevision.domain.errors import EndOfStream, SourceOpenError
 from edgevision.ports.interfaces import FrameSource
 
-SourceFactory = Callable[[], FrameSource]
+SourceFactory = Callable[[Path], FrameSource]
+
+
+def _video(folder: Path, n_frames: int = 10) -> Path:
+    path = folder / "contract.avi"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter.fourcc(*"MJPG"), 30.0, (160, 120))
+    for i in range(n_frames):
+        writer.write(np.full((120, 160, 3), i * 10, dtype=np.uint8))
+    writer.release()
+    return path
+
 
 SOURCES: dict[str, tuple[SourceFactory, int | None]] = {
     "synthetic": (
-        lambda: SyntheticSource(width=160, height=120, fps=30.0, n_objects=3, seed=7, n_frames=10),
+        lambda _: SyntheticSource(
+            width=160, height=120, fps=30.0, n_objects=3, seed=7, n_frames=10
+        ),
         10,
     ),
+    "file": (lambda folder: FileSource(_video(folder)), 10),
+    # Live sources end with SourceLostError, not EndOfStream; the fakes deliver 50 frames.
+    "rtsp": (
+        lambda _: RtspSource("rtsp://contract/test", capture_factory=lambda: FakeVideoCapture(50)),
+        None,
+    ),
+    "webcam": (lambda _: WebcamSource(0, capture_factory=lambda: FakeVideoCapture(50)), None),
 }
 
 
 @pytest.fixture(params=sorted(SOURCES))
-def source_case(request: pytest.FixtureRequest) -> Iterator[tuple[FrameSource, int | None]]:
+def source_case(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> Iterator[tuple[FrameSource, int | None]]:
     factory, finite_frames = SOURCES[request.param]
-    source = factory()
+    source = factory(tmp_path)
     yield source, finite_frames
     source.close()
 
