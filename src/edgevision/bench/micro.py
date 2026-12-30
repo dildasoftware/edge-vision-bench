@@ -18,6 +18,7 @@ import psutil
 
 from edgevision.adapters.detectors.model_registry import verify_model
 from edgevision.adapters.detectors.ort_session import ProviderChoice, SessionConfig, build_session
+from edgevision.bench.load import LoadMeter
 
 _MB = 1024 * 1024
 
@@ -36,6 +37,7 @@ class MicroRun:
     rss_before_open_mb: float
     rss_after_open_mb: float
     rss_after_run_mb: float
+    other_load: float | None
     samples_ms: list[float]
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,18 +68,19 @@ def run_micro(
     feed = {session.get_inputs()[0].name: tensor}
     for _ in range(warmup_calls):
         session.run(None, feed)
-    samples: list[float] = []
-    clock = time.perf_counter_ns
-    start = clock()
-    deadline_min = start + int(min_seconds * 1e9)
-    deadline_max = start + int(max_seconds * 1e9)
-    while True:
-        t0 = clock()
-        session.run(None, feed)
-        t1 = clock()
-        samples.append((t1 - t0) / 1e6)
-        if (len(samples) >= min_samples and t1 >= deadline_min) or t1 >= deadline_max:
-            break
+    with LoadMeter() as load:
+        samples: list[float] = []
+        clock = time.perf_counter_ns
+        start = clock()
+        deadline_min = start + int(min_seconds * 1e9)
+        deadline_max = start + int(max_seconds * 1e9)
+        while True:
+            t0 = clock()
+            session.run(None, feed)
+            t1 = clock()
+            samples.append((t1 - t0) / 1e6)
+            if (len(samples) >= min_samples and t1 >= deadline_min) or t1 >= deadline_max:
+                break
     seconds = (clock() - start) / 1e9
     rss_run = process.memory_info().rss / _MB
     del session
@@ -94,5 +97,6 @@ def run_micro(
         rss_before_open_mb=round(rss_before, 1),
         rss_after_open_mb=round(rss_open, 1),
         rss_after_run_mb=round(rss_run, 1),
+        other_load=load.other_load,
         samples_ms=[round(s, 4) for s in samples],
     )

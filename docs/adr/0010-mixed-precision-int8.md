@@ -1,6 +1,6 @@
 # ADR-0010: Mixed-precision INT8 (first convolution and detection head in FP32)
 
-- **Status:** Proposed (screening done; confirmation on the target laptop pending)
+- **Status:** Accuracy confirmed on full COCO val2017; speed on the target laptop pending
 - **Date:** 2026-12-30
 - **Owner:** Dilara Bilişik
 
@@ -40,6 +40,17 @@ Recipe `stemhead` (`bench.quantize.RECIPES`): U8S8 per-channel MinMax as in ADR-
 first convolution and the whole detection head (box and class branches) in FP32. It is the best
 single recipe for both heads; Percentile helps one head and hurts the other, so MinMax stays.
 Keeping the attention blocks in FP32 made accuracy worse, so they stay quantized.
+
+## Confirmation on full val2017 (target laptop, 300 calibration images)
+
+| Model | FP32 | INT8 ADR-0009 recipe | INT8 stemhead |
+| --- | --- | --- | --- |
+| end2end | 40.26 | 36.69 (-3.57) | 38.87 (**-1.39**) |
+| raw | 40.89 | 38.77 (-2.12) | 39.59 (**-1.30**) |
+
+Both drops are inside the REQ-PERF-003 limit of 1.5 points, so H2 holds with this recipe
+(`results/bench/20261230T082216Z_cpu-mixed`). The timing from the same run is invalid (the
+laptop was busy, see that folder's NOTE.md) and is being repeated.
 
 ## Consequences and open points
 

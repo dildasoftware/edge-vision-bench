@@ -16,6 +16,7 @@ from edgevision.adapters.detectors.ort_session import SessionConfig
 from edgevision.adapters.detectors.ort_yolo_detector import OrtYoloDetector
 from edgevision.bench.accuracy import VAL_PARAMS, evaluate_coco
 from edgevision.bench.env_manifest import collect_manifest
+from edgevision.bench.load import OTHER_LOAD_LIMIT
 from edgevision.bench.micro import run_micro
 from edgevision.bench.pipeline_bench import run_pipeline
 from edgevision.bench.plan import BenchmarkPlan, RunUnit, abab_schedule
@@ -68,7 +69,12 @@ def _raw_entry(model: Path) -> dict[str, Any]:
 
 
 def run_plan(
-    plan: BenchmarkPlan, *, out_root: Path, budgets: Path | None, log: Log = print
+    plan: BenchmarkPlan,
+    *,
+    out_root: Path,
+    budgets: Path | None,
+    log: Log = print,
+    accuracy: bool = True,
 ) -> Path:
     default_threads = default_intra_op_threads()
     resolved = [default_threads if t is None else t for t in plan.threads]
@@ -93,7 +99,10 @@ def run_plan(
         _run_unit(store, plan, unit, tensors[(width, height)], log)
         if plan.cooldown_s and index < len(schedule) - 1:
             time.sleep(plan.cooldown_s)
-    _run_accuracy(store, plan, models, log)
+    if accuracy:
+        _run_accuracy(store, plan, models, log)
+    else:
+        log("accuracy skipped (--no-accuracy)")
     report = build_report(store.folder, budgets)
     log(f"report: {report}")
     return store.folder
@@ -140,7 +149,15 @@ def _run_unit(
         )
     store.write_json(name, result)
     elapsed = time.perf_counter() - started
-    log(f"[{unit.order + 1:3d}] {unit.mode:8s} {unit.key:40s} {detail} ({elapsed:.0f} s)")
+    other = result.get("other_load")
+    load = "" if other is None else f", other load {other:.0%}"
+    warn = (
+        "  << BUSY: other programs used the CPU"
+        if other is not None and other > OTHER_LOAD_LIMIT
+        else ""
+    )
+    head = f"[{unit.order + 1:3d}] {unit.mode:8s} {unit.key:40s}"
+    log(f"{head} {detail}{load} ({elapsed:.0f} s){warn}")
 
 
 def _run_accuracy(

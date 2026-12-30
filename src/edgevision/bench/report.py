@@ -24,6 +24,7 @@ import numpy as np
 import numpy.typing as npt
 
 from edgevision.bench.budgets import Budgets, evaluate, load_budgets
+from edgevision.bench.load import OTHER_LOAD_LIMIT
 from edgevision.bench.results import ResultStore
 from edgevision.telemetry.stats import bootstrap_ci
 
@@ -53,6 +54,27 @@ def _pool(runs: list[Json], field: str) -> npt.NDArray[np.float64]:
     return np.concatenate([np.asarray(r[field], dtype=np.float64) for r in runs])
 
 
+def _load_summary(runs: list[Json]) -> Json:
+    loads = [r["other_load"] for r in runs if r.get("other_load") is not None]
+    if not loads:
+        return {"other_load_max": None, "busy_runs": None}
+    return {
+        "other_load_max": round(max(loads), 4),
+        "busy_runs": sum(1 for v in loads if v > OTHER_LOAD_LIMIT),
+    }
+
+
+def busy_runs(store: ResultStore) -> list[str]:
+    """Run files measured while other programs kept the CPU busy (validity check)."""
+    flagged = []
+    for mode in ("micro", "offline", "live"):
+        for path in store.list(f"runs/{mode}/*.json"):
+            load = json.loads(path.read_text(encoding="utf-8")).get("other_load")
+            if load is not None and load > OTHER_LOAD_LIMIT:
+                flagged.append(f"{mode}/{path.name} ({load:.0%})")
+    return flagged
+
+
 def _micro_summary(runs: list[Json]) -> Json:
     per_run = [_percentiles(np.asarray(r["samples_ms"], dtype=np.float64)) for r in runs]
     medians = [p["p50_ms"] for p in per_run]
@@ -66,6 +88,7 @@ def _micro_summary(runs: list[Json]) -> Json:
         "model_bytes": runs[0]["model_bytes"],
         "rss_after_open_mb": float(np.median([r["rss_after_open_mb"] for r in runs])),
         "provider": runs[0]["provider"],
+        **_load_summary(runs),
     }
 
 
@@ -93,6 +116,7 @@ def _offline_summary(runs: list[Json]) -> Json:
         "stages_p99_ms": {s: round(float(np.percentile(v, 99)), 3) for s, v in stages.items()},
         "postprocess_slope_ms_per_detection": slope,
         "detections_mean": round(float(detections.mean()), 2),
+        **_load_summary(runs),
     }
 
 
@@ -106,6 +130,7 @@ def _live_summary(runs: list[Json]) -> Json:
         **_tail(_pool(runs, "detect_e2e_ms"), "detect_e2e"),
         **_tail(_pool(runs, "service_ms"), "service"),
         "source": runs[0]["source"],
+        **_load_summary(runs),
     }
 
 
@@ -166,6 +191,7 @@ def summarise(store: ResultStore) -> Json:
         "speedups": speedups,
         "accuracy": accuracy,
         "hypotheses": hypotheses(variants, speedups, accuracy, manifest),
+        "busy_runs": busy_runs(store),
     }
 
 
@@ -453,6 +479,14 @@ def markdown(summary: Json, checks: list[Json], manifest: Json, figs: list[str])
     lines = [f"# Benchmark report: {manifest.get('plan', {}).get('name', '?')}", ""]
     if summary["quick"]:
         lines += ["> **QUICK DRY RUN.** Shortened limits; these numbers are not a benchmark.", ""]
+    busy = summary.get("busy_runs") or []
+    if busy:
+        lines += [
+            f"> **INVALID LATENCY: {len(busy)} run(s) measured while other programs used more than"
+            f" {OTHER_LOAD_LIMIT:.0%} of the CPU.** Accuracy is unaffected; re-run the timing on an"
+            " idle machine. Runs: " + ", ".join(busy[:12]) + (" ..." if len(busy) > 12 else ""),
+            "",
+        ]
     lines += [*_environment(manifest), "", *_latency_tables(summary)]
 
     if summary["accuracy"]:

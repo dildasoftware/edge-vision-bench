@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 import numpy as np
 
 from edgevision.adapters.detectors.model_registry import verify_model
+from edgevision.bench.load import LoadMeter
 from edgevision.bootstrap import build_runtime
 from edgevision.config import load_config
 from edgevision.domain.frame import STAGES
@@ -50,6 +51,7 @@ class PipelineRun:
     service_ms: list[float]
     detect_e2e_ms: list[float]
     n_detections: list[int]
+    other_load: float | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -107,11 +109,12 @@ def run_pipeline(
         ],
     )
     runtime = build_runtime(cfg)
-    runtime.start()
-    try:
-        runtime.wait(timeout=timeout_s)  # ends when the source is exhausted
-    finally:
-        runtime.stop()
+    with LoadMeter() as load:
+        runtime.start()
+        try:
+            runtime.wait(timeout=timeout_s)  # ends when the source is exhausted
+        finally:
+            runtime.stop()
     table = runtime.parts.ring.table()[:frames]
     stages = {
         stage: _ms(table[:, _T0 + i + 1] - table[:, _T0 + i]) for i, stage in enumerate(STAGES)
@@ -132,4 +135,5 @@ def run_pipeline(
         service_ms=_ms(table[:, _DONE] - table[:, _DEQUEUE]),
         detect_e2e_ms=_ms(table[:, _DONE] - table[:, _T0]),
         n_detections=table[:, COLUMNS.index("n_detections")].astype(int).tolist(),
+        other_load=load.other_load,
     )

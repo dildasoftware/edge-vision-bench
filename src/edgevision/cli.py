@@ -79,6 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument(
         "--quick", action="store_true", help="dry run with tiny limits; not a valid benchmark"
     )
+    bench.add_argument(
+        "--no-accuracy", action="store_true", help="timing only; skip the COCO evaluation"
+    )
     report = subcommands.add_parser("report", help="rebuild report.md and figures for a result")
     report.add_argument("folder", type=Path, help="a folder written by `edgevision bench`")
     report.add_argument("--budgets", type=Path, default=None)
@@ -150,7 +153,9 @@ def _bench(args: argparse.Namespace) -> int:
         if args.quick:
             plan = plan.quick_version()
         out = args.out or Path("runs/bench" if args.quick else "results/bench")
-        run_plan(plan, out_root=out, budgets=args.budgets or plan.budgets)
+        run_plan(
+            plan, out_root=out, budgets=args.budgets or plan.budgets, accuracy=not args.no_accuracy
+        )
     except ConfigError as exc:
         print(f"config error: {exc}", file=sys.stderr)
         return EXIT_USAGE
