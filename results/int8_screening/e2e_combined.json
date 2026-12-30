@@ -1,0 +1,78 @@
+{
+  "model": "yolo26n_end2end_640.onnx",
+  "calibration": "data/calib/calib_100_seed42 (laptop set, COCO train2017, seed 42)",
+  "calibration_images": 100,
+  "images": 197,
+  "rows": [
+    {
+      "config": "fp32",
+      "map50_95": 45.63,
+      "drop": 0.0
+    },
+    {
+      "config": "stem_head_cls",
+      "method": "minmax",
+      "keep_float": [
+        "^/model\\.0/",
+        "^/model\\.23/(one2one_)?cv3\\."
+      ],
+      "kept_float_nodes": 42,
+      "map50_95": 43.92,
+      "drop": 1.71,
+      "bytes": 3270996,
+      "seconds": 22.8
+    },
+    {
+      "config": "stem_head_all",
+      "method": "minmax",
+      "keep_float": [
+        "^/model\\.0/",
+        "^/model\\.23/"
+      ],
+      "kept_float_nodes": 63,
+      "map50_95": 44.22,
+      "drop": 1.41,
+      "bytes": 3457067,
+      "seconds": 23.4
+    },
+    {
+      "config": "pct_stem",
+      "method": "percentile",
+      "keep_float": [
+        "^/model\\.0/"
+      ],
+      "kept_float_nodes": 3,
+      "map50_95": 43.46,
+      "drop": 2.17,
+      "bytes": 3105989,
+      "seconds": 63.7
+    },
+    {
+      "config": "pct_stem_head_cls",
+      "method": "percentile",
+      "keep_float": [
+        "^/model\\.0/",
+        "^/model\\.23/(one2one_)?cv3\\."
+      ],
+      "kept_float_nodes": 42,
+      "map50_95": 43.97,
+      "drop": 1.66,
+      "bytes": 3271013,
+      "seconds": 65.4
+    },
+    {
+      "config": "pct_stem_head_all",
+      "method": "percentile",
+      "keep_float": [
+        "^/model\\.0/",
+        "^/model\\.23/"
+      ],
+      "kept_float_nodes": 63,
+      "map50_95": 44.34,
+      "drop": 1.29,
+      "bytes": 3457083,
+      "seconds": 67.8
+    }
+  ],
+  "images_dir": "first 197 COCO val2017 images by id"
+}
