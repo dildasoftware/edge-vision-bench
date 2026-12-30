@@ -28,7 +28,8 @@ def test_collected_manifest_is_complete(manifest: dict[str, object]) -> None:
     assert manifest["plan"] == {"name": "t"}
     cpu = manifest["cpu"]
     assert isinstance(cpu, dict)
-    assert {"logical_cores", "physical_cores", "vnni", "avx512", "flags"} <= cpu.keys()
+    assert {"logical_cores", "physical_cores", "vnni", "avx_vnni", "avx512_vnni", "avx512",
+            "flags"} <= cpu.keys()  # fmt: skip
     onnxruntime = manifest["onnxruntime"]
     assert isinstance(onnxruntime, dict)
     assert onnxruntime["version"]
@@ -87,3 +88,13 @@ def test_two_runs_in_the_same_second_get_separate_folders(
     a = ResultStore.create(tmp_path, "same", manifest)
     b = ResultStore.create(tmp_path, "same", manifest)
     assert a.folder != b.folder
+
+
+def test_vnni_is_unknown_rather_than_false_when_avx_vnni_cannot_be_read() -> None:
+    """py-cpuinfo 9.0.0 cannot see AVX-VNNI; a missing check must not read as 'no VNNI'."""
+    from edgevision.bench.env_manifest import _any_true
+
+    assert _any_true(False, None) is None
+    assert _any_true(False, True) is True
+    assert _any_true(True, None) is True
+    assert _any_true(False, False) is False

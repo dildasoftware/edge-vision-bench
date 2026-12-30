@@ -387,8 +387,9 @@ def _environment(manifest: Json) -> list[str]:
     return [
         "## Environment",
         "",
-        f"- CPU: {_fmt(cpu.get('brand'))} ({cores}); VNNI: {_fmt(cpu.get('vnni'))};"
-        f" AVX-512: {_fmt(cpu.get('avx512'))}",
+        f"- CPU: {_fmt(cpu.get('brand'))} ({cores}); AVX-VNNI: {_fmt(cpu.get('avx_vnni'))};"
+        f" AVX-512 VNNI: {_fmt(cpu.get('avx512_vnni'))}; AVX-512: {_fmt(cpu.get('avx512'))}"
+        " (- = not detectable on this OS)",
         f"- OS: {manifest['os']['system']} {manifest['os']['release']};"
         f" Python {manifest['python']['version']}; {runtime}",
         f"- Git: {_fmt(git.get('commit'))} (dirty: {_fmt(git.get('dirty'))});"

@@ -46,6 +46,29 @@ def _run(cmd: list[str], timeout: float = 5.0) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def _avx_vnni(notes: list[str]) -> bool | None:
+    """AVX-VNNI (CPUID leaf 7 subleaf 1, EAX bit 4): read from /proc/cpuinfo where it exists.
+
+    py-cpuinfo 9.0.0 only reads subleaf 0, so it reports AVX-512 VNNI but never AVX-VNNI. On
+    Windows there is no flag list to read; the value stays None (unknown), never False.
+    """
+    try:
+        text = Path("/proc/cpuinfo").read_text(encoding="utf-8")
+    except OSError:
+        notes.append("avx_vnni unknown: no /proc/cpuinfo on this OS (py-cpuinfo cannot detect it)")
+        return None
+    for line in text.splitlines():
+        if line.startswith("flags"):
+            return "avx_vnni" in line.split(":", 1)[1].split()
+    return None
+
+
+def _any_true(*values: bool | None) -> bool | None:
+    if any(v is True for v in values):
+        return True
+    return None if any(v is None for v in values) else False
+
+
 def _cpu(notes: list[str]) -> dict[str, Any]:
     info: dict[str, Any] = {
         "logical_cores": psutil.cpu_count(logical=True),
@@ -60,11 +83,13 @@ def _cpu(notes: list[str]) -> dict[str, Any]:
         info["brand"] = data.get("brand_raw")
         flags = sorted(f for f in data.get("flags", []) if f.startswith(FLAG_PREFIXES))
         info["flags"] = flags
-        info["vnni"] = any("vnni" in f for f in flags)
         info["avx512"] = any(f.startswith("avx512") for f in flags)
+        info["avx512_vnni"] = any(f in ("avx512vnni", "avx512_vnni") for f in flags)
     except Exception as exc:
         notes.append(f"cpu flags unavailable: {type(exc).__name__}: {exc}")
-        info.update({"brand": None, "flags": None, "vnni": None, "avx512": None})
+        info.update({"brand": None, "flags": None, "avx512": None, "avx512_vnni": None})
+    info["avx_vnni"] = _avx_vnni(notes)
+    info["vnni"] = _any_true(info["avx512_vnni"], info["avx_vnni"])
     freq = psutil.cpu_freq()
     info["max_mhz"] = round(freq.max, 0) if freq and freq.max else None
     return info
