@@ -98,7 +98,13 @@ def test_load_plan_reports_problems_as_config_errors(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "name", ["bench_cpu.yaml", "bench_cpu_threads.yaml", "bench_smoke_coco128.yaml"]
+    "name",
+    [
+        "bench_cpu.yaml",
+        "bench_cpu_threads.yaml",
+        "bench_cpu_mixed.yaml",
+        "bench_smoke_coco128.yaml",
+    ],
 )
 def test_committed_plans_load(name: str) -> None:
     p = load_plan(REPO / "configs" / name)

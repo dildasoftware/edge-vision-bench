@@ -23,6 +23,7 @@ from edgevision.adapters.detectors.model_registry import MANIFEST_NAME, sha256_f
 from edgevision.bench.quantize import (
     ACTIVATIONS,
     CALIB_METHODS,
+    RECIPES,
     quantize_dynamic_model,
     quantize_static_model,
     variant_name,
@@ -43,6 +44,10 @@ def main() -> None:
     parser.add_argument(
         "--out-dir", type=Path, default=None, help="default: models/local next to the FP32 model"
     )
+    parser.add_argument(
+        "--recipe", choices=sorted(RECIPES), default=None,
+        help="mixed precision: keep these parts in FP32 (see bench.quantize.RECIPES)",
+    )  # fmt: skip
     args = parser.parse_args()
 
     verify_model(args.model)  # refuse to quantize a file that does not match its manifest
@@ -73,6 +78,7 @@ def main() -> None:
             n_images=len(images),
             exclude_head=not args.full_head,
             activations=args.activations,
+            recipe=args.recipe,
         )
         info = quantize_static_model(
             args.model,
@@ -82,7 +88,10 @@ def main() -> None:
             method=args.calib_method,
             exclude_head=not args.full_head,
             activations=args.activations,
+            keep_float=RECIPES[args.recipe] if args.recipe else (),
         )
+        if args.recipe:
+            info["quantization"]["recipe"] = args.recipe
         calib_json = args.calib / "calib.json"
         info["quantization"]["calibration_set_sha256"] = hashlib.sha256(
             calib_json.read_bytes()

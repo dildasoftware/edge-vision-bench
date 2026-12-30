@@ -138,3 +138,28 @@ def test_static_u8s8_quantization_keeps_the_head_decode_in_float(tmp_path: Path)
     # is the real check.
     error = np.abs(got[:, :4] - ref[:, :4]).mean()
     assert error < 0.05 * np.abs(ref[:, :4]).mean() + 1e-3
+
+
+def test_keep_float_leaves_matching_nodes_in_fp32(tmp_path: Path) -> None:
+    fp32 = tiny_detector(tmp_path / "m.onnx")
+    calib = images(tmp_path / "calib", 2)
+    out = tmp_path / "mixed.onnx"
+    info = quantize_static_model(fp32, out, calib, keep_float=[r"^/model\.0/"])
+    quant = info["quantization"]
+    assert quant["kept_float_nodes"] == 2  # the stem Conv and Relu
+    assert quant["excluded_head_nodes"] == 3
+    model = onnx.load(str(out))
+    consumers = {i: n for n in model.graph.node for i in n.input}
+    # The graph input feeds the float stem conv directly, with no QuantizeLinear in between.
+    assert consumers["images"].op_type == "Conv"
+    with pytest.raises(ValueError, match="matched no node"):
+        quantize_static_model(fp32, tmp_path / "x.onnx", calib, keep_float=[r"^/model\.99/"])
+
+
+def test_recipe_names_and_patterns() -> None:
+    from edgevision.bench.quantize import RECIPES
+
+    assert RECIPES["stemhead"] == (r"^/model\.0/", r"^/model\.23/")
+    name = variant_name("m", per_channel=True, method="minmax", n_images=300, exclude_head=True,
+                        recipe="stemhead")  # fmt: skip
+    assert name == "m_int8_u8s8_pc_minmax_300_mp-stemhead.onnx"

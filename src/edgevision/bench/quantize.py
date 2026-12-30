@@ -114,7 +114,10 @@ def quantize_static_model(
     exclude_head: bool = True,
     preprocess: bool = True,
     activations: str = "u8",
+    keep_float: Sequence[str] = (),
 ) -> dict[str, Any]:
+    """Static QDQ quantization. `keep_float` holds regular expressions; nodes whose names match
+    one of them stay in FP32 (mixed precision), on top of the head decode ops."""
     from onnxruntime.quantization import (
         CalibrationMethod,
         QuantFormat,
@@ -145,6 +148,14 @@ def quantize_static_model(
         model = onnx.load(str(source))
         input_name, input_size = _input(model)
         excluded = head_decode_nodes(model) if exclude_head else []
+        patterns = [re.compile(p) for p in keep_float]
+        kept = sorted(
+            n.name for n in model.graph.node
+            if n.name not in excluded and any(p.search(n.name) for p in patterns)
+        )  # fmt: skip
+        if patterns and not kept:
+            raise ValueError(f"keep_float matched no node: {list(keep_float)}")
+        excluded = [*excluded, *kept]
         reader = LetterboxCalibrationReader(calibration_images, input_name, input_size)
         stride = chunk_size(len(calibration_images))
         out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -170,7 +181,9 @@ def quantize_static_model(
             "per_channel": per_channel,
             "calibration": method,
             "calibration_images": len(calibration_images),
-            "excluded_head_nodes": len(excluded),
+            "excluded_head_nodes": len(excluded) - len(kept),
+            "keep_float": list(keep_float),
+            "kept_float_nodes": len(kept),
             "calibration_chunk": stride,
             "preprocessed": preprocess,
             "seconds": round(time.perf_counter() - start, 1),
@@ -201,6 +214,14 @@ def quantize_dynamic_model(
     }
 
 
+#: Mixed-precision recipes: regular expressions of the nodes that stay in FP32 (ADR-0010).
+RECIPES: dict[str, tuple[str, ...]] = {
+    # The first convolution (raw pixels in) and the whole detection head (box and class
+    # branches). Chosen by scripts/int8_mixed_precision.py on a COCO val2017 subset.
+    "stemhead": (r"^/model\.0/", r"^/model\.23/"),
+}
+
+
 def variant_name(
     stem: str,
     *,
@@ -209,8 +230,11 @@ def variant_name(
     n_images: int,
     exclude_head: bool,
     activations: str = "u8",
+    recipe: str | None = None,
 ) -> str:
     parts = [stem, "int8", f"{activations}s8", "pc" if per_channel else "pt", method, str(n_images)]
     if not exclude_head:
         parts.append("fullhead")
+    if recipe:
+        parts.append(f"mp-{recipe}")
     return "_".join(parts) + ".onnx"

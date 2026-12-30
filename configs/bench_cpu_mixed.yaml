@@ -1,0 +1,32 @@
+# Mixed-precision INT8 check on the target laptop (ADR-0010): FP32 vs INT8 with the first
+# convolution and the detection head kept in FP32 ("stemhead" recipe), both heads.
+# Run from the repository root:  uv run edgevision bench --plan configs/bench_cpu_mixed.yaml
+# Prerequisite: scripts\run_laptop_mixed.ps1 builds the two INT8 files with 300 calibration images.
+name: cpu-mixed
+provider: cpu
+threads: [null, 6]         # the runtime default (12 on the laptop) and 6 = its P-core count
+runs_per_variant: 3
+warmup_calls: 50
+min_samples: 1024
+min_seconds: 60
+cooldown_s: 30
+modes: [micro, live]
+variants:
+  - name: e2e_fp32
+    model: models/yolo26n_end2end_640.onnx
+  - name: e2e_int8_mp
+    model: models/local/yolo26n_end2end_640_int8_u8s8_pc_minmax_300_mp-stemhead.onnx
+    baseline: e2e_fp32
+  - name: raw_fp32
+    model: models/yolo26n_raw_640.onnx
+  - name: raw_int8_mp
+    model: models/local/yolo26n_raw_640_int8_u8s8_pc_minmax_300_mp-stemhead.onnx
+    baseline: raw_fp32
+pipeline:
+  source: "images:data/coco/val2017?limit=1024"
+  frames: 1024
+  live_fps: 30
+accuracy:
+  images: data/coco/val2017
+  annotations: data/coco/annotations/instances_val2017.json
+budgets: configs/budgets.yaml
