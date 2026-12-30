@@ -1,0 +1,488 @@
+{
+ "quick": false,
+ "cpu": {
+  "avx512": false,
+  "brand": "Intel(R) Core(TM) i5-14500HX",
+  "flags": [
+   "avx",
+   "avx2",
+   "f16c",
+   "fma",
+   "sse4_1",
+   "sse4_2"
+  ],
+  "logical_cores": 20,
+  "machine": "AMD64",
+  "max_mhz": 2600.0,
+  "physical_cores": 14,
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "vnni": false
+ },
+ "variants": {
+  "e2e_fp32@1t": {
+   "variant": "e2e_fp32",
+   "threads": 1,
+   "micro": {
+    "p50_ms": 95.267,
+    "p90_ms": 100.25,
+    "p95_ms": 102.365,
+    "p99_ms": 105.479,
+    "runs": 3,
+    "samples": 3072,
+    "run_p50_min_ms": 95.206,
+    "run_p50_max_ms": 95.715,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 102.4,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@1t": {
+   "variant": "e2e_int8",
+   "threads": 1,
+   "micro": {
+    "p50_ms": 57.403,
+    "p90_ms": 61.033,
+    "p95_ms": 63.148,
+    "p99_ms": 66.188,
+    "runs": 3,
+    "samples": 3072,
+    "run_p50_min_ms": 57.366,
+    "run_p50_max_ms": 57.46,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 103.4,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_fp32@2t": {
+   "variant": "e2e_fp32",
+   "threads": 2,
+   "micro": {
+    "p50_ms": 51.998,
+    "p90_ms": 52.964,
+    "p95_ms": 53.406,
+    "p99_ms": 55.26,
+    "runs": 3,
+    "samples": 3072,
+    "run_p50_min_ms": 51.851,
+    "run_p50_max_ms": 52.138,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 103.0,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@2t": {
+   "variant": "e2e_int8",
+   "threads": 2,
+   "micro": {
+    "p50_ms": 37.401,
+    "p90_ms": 38.544,
+    "p95_ms": 38.782,
+    "p99_ms": 39.812,
+    "runs": 3,
+    "samples": 3072,
+    "run_p50_min_ms": 36.807,
+    "run_p50_max_ms": 37.405,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 103.5,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_fp32@4t": {
+   "variant": "e2e_fp32",
+   "threads": 4,
+   "micro": {
+    "p50_ms": 29.801,
+    "p90_ms": 30.46,
+    "p95_ms": 30.709,
+    "p99_ms": 31.272,
+    "runs": 3,
+    "samples": 3072,
+    "run_p50_min_ms": 29.734,
+    "run_p50_max_ms": 29.839,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 102.4,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@4t": {
+   "variant": "e2e_int8",
+   "threads": 4,
+   "micro": {
+    "p50_ms": 25.056,
+    "p90_ms": 26.488,
+    "p95_ms": 26.689,
+    "p99_ms": 27.28,
+    "runs": 3,
+    "samples": 3549,
+    "run_p50_min_ms": 25.053,
+    "run_p50_max_ms": 25.14,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 103.7,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_fp32@6t": {
+   "variant": "e2e_fp32",
+   "threads": 6,
+   "micro": {
+    "p50_ms": 22.44,
+    "p90_ms": 24.299,
+    "p95_ms": 25.222,
+    "p99_ms": 26.668,
+    "runs": 3,
+    "samples": 3923,
+    "run_p50_min_ms": 22.38,
+    "run_p50_max_ms": 22.596,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 103.0,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@6t": {
+   "variant": "e2e_int8",
+   "threads": 6,
+   "micro": {
+    "p50_ms": 21.224,
+    "p90_ms": 22.259,
+    "p95_ms": 22.855,
+    "p99_ms": 24.085,
+    "runs": 3,
+    "samples": 4198,
+    "run_p50_min_ms": 21.204,
+    "run_p50_max_ms": 21.338,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 104.0,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_fp32@8t": {
+   "variant": "e2e_fp32",
+   "threads": 8,
+   "micro": {
+    "p50_ms": 23.757,
+    "p90_ms": 27.547,
+    "p95_ms": 27.922,
+    "p99_ms": 28.645,
+    "runs": 3,
+    "samples": 3696,
+    "run_p50_min_ms": 23.756,
+    "run_p50_max_ms": 23.831,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 103.5,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@8t": {
+   "variant": "e2e_int8",
+   "threads": 8,
+   "micro": {
+    "p50_ms": 21.385,
+    "p90_ms": 22.293,
+    "p95_ms": 23.144,
+    "p99_ms": 25.117,
+    "runs": 3,
+    "samples": 4162,
+    "run_p50_min_ms": 21.333,
+    "run_p50_max_ms": 21.46,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 104.6,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_fp32@12t": {
+   "variant": "e2e_fp32",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 23.832,
+    "p90_ms": 26.505,
+    "p95_ms": 26.743,
+    "p99_ms": 27.582,
+    "runs": 3,
+    "samples": 3704,
+    "run_p50_min_ms": 23.529,
+    "run_p50_max_ms": 24.058,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 104.2,
+    "provider": "CPUExecutionProvider"
+   }
+  },
+  "e2e_int8@12t": {
+   "variant": "e2e_int8",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 20.971,
+    "p90_ms": 22.932,
+    "p95_ms": 23.675,
+    "p99_ms": 30.049,
+    "runs": 3,
+    "samples": 4180,
+    "run_p50_min_ms": 20.896,
+    "run_p50_max_ms": 21.004,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 106.0,
+    "provider": "CPUExecutionProvider"
+   }
+  }
+ },
+ "speedups": {
+  "e2e_int8@1t": {
+   "baseline": "e2e_fp32@1t",
+   "speedup": 1.662,
+   "ci95": [
+    1.66,
+    1.663
+   ],
+   "significant": true
+  },
+  "e2e_int8@2t": {
+   "baseline": "e2e_fp32@2t",
+   "speedup": 1.397,
+   "ci95": [
+    1.394,
+    1.4
+   ],
+   "significant": true
+  },
+  "e2e_int8@4t": {
+   "baseline": "e2e_fp32@4t",
+   "speedup": 1.188,
+   "ci95": [
+    1.186,
+    1.189
+   ],
+   "significant": true
+  },
+  "e2e_int8@6t": {
+   "baseline": "e2e_fp32@6t",
+   "speedup": 1.056,
+   "ci95": [
+    1.055,
+    1.058
+   ],
+   "significant": true
+  },
+  "e2e_int8@8t": {
+   "baseline": "e2e_fp32@8t",
+   "speedup": 1.112,
+   "ci95": [
+    1.11,
+    1.114
+   ],
+   "significant": true
+  },
+  "e2e_int8@12t": {
+   "baseline": "e2e_fp32@12t",
+   "speedup": 1.135,
+   "ci95": [
+    1.13,
+    1.14
+   ],
+   "significant": true
+  }
+ },
+ "accuracy": {},
+ "hypotheses": {
+  "H1": {
+   "status": "supported",
+   "detail": {
+    "e2e_int8@1t": "x1.662 (95 % CI 1.66-1.663)",
+    "e2e_int8@2t": "x1.397 (95 % CI 1.394-1.4)",
+    "e2e_int8@4t": "x1.188 (95 % CI 1.186-1.189)",
+    "e2e_int8@6t": "x1.056 (95 % CI 1.055-1.058)",
+    "e2e_int8@8t": "x1.112 (95 % CI 1.11-1.114)",
+    "e2e_int8@12t": "x1.135 (95 % CI 1.13-1.14)"
+   },
+   "vnni": false
+  },
+  "H2": {
+   "status": "no data",
+   "detail": {}
+  },
+  "H3": {
+   "status": "no data",
+   "detail": {}
+  }
+ },
+ "budget_checks": [
+  {
+   "name": "e2e_fp32@1t: model p90",
+   "status": "unset",
+   "value": 100.25,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@1t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@1t: model p90",
+   "status": "unset",
+   "value": 61.033,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@1t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@2t: model p90",
+   "status": "unset",
+   "value": 52.964,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@2t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@2t: model p90",
+   "status": "unset",
+   "value": 38.544,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@2t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@4t: model p90",
+   "status": "unset",
+   "value": 30.46,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@4t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@4t: model p90",
+   "status": "unset",
+   "value": 26.488,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@4t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@6t: model p90",
+   "status": "unset",
+   "value": 24.299,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@6t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@6t: model p90",
+   "status": "unset",
+   "value": 22.259,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@6t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@8t: model p90",
+   "status": "unset",
+   "value": 27.547,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@8t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@8t: model p90",
+   "status": "unset",
+   "value": 22.293,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@8t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@12t: model p90",
+   "status": "unset",
+   "value": 26.505,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@12t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@12t: model p90",
+   "status": "unset",
+   "value": 22.932,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@12t: detect e2e p95",
+   "status": "unset",
+   "value": null,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  }
+ ]
+}

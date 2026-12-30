@@ -1,0 +1,407 @@
+{
+ "quick": false,
+ "cpu": {
+  "avx512": false,
+  "brand": "Intel(R) Core(TM) i5-14500HX",
+  "flags": [
+   "avx",
+   "avx2",
+   "f16c",
+   "fma",
+   "sse4_1",
+   "sse4_2"
+  ],
+  "logical_cores": 20,
+  "machine": "AMD64",
+  "max_mhz": 2600.0,
+  "physical_cores": 14,
+  "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "vnni": false
+ },
+ "variants": {
+  "e2e_fp32@12t": {
+   "variant": "e2e_fp32",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 23.869,
+    "p90_ms": 26.616,
+    "p95_ms": 26.883,
+    "p99_ms": 27.472,
+    "runs": 5,
+    "samples": 11774,
+    "run_p50_min_ms": 23.68,
+    "run_p50_max_ms": 26.692,
+    "model": "yolo26n_end2end_640.onnx",
+    "model_bytes": 9847980,
+    "rss_after_open_mb": 76.3,
+    "provider": "CPUExecutionProvider"
+   },
+   "offline": {
+    "frames": 5120,
+    "throughput_fps": 30.43,
+    "service_p50_ms": 31.188,
+    "service_p95_ms": 37.705,
+    "service_p99_ms": 38.849,
+    "stages_p50_ms": {
+     "queue_wait": 59.752,
+     "preprocess": 6.771,
+     "inference": 23.618,
+     "postprocess": 0.211,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "stages_p99_ms": {
+     "queue_wait": 74.12,
+     "preprocess": 12.346,
+     "inference": 27.414,
+     "postprocess": 0.326,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "postprocess_slope_ms_per_detection": 0.00092,
+    "detections_mean": 4.66
+   },
+   "live": {
+    "frames": 5077,
+    "dropped": 43,
+    "drop_rate": 0.0084,
+    "detect_e2e_p50_ms": 41.07,
+    "detect_e2e_p95_ms": 57.359,
+    "detect_e2e_p99_ms": 64.648,
+    "service_p50_ms": 32.522,
+    "service_p95_ms": 37.826,
+    "service_p99_ms": 38.802,
+    "source": "images:data/coco/val2017?limit=1024&fps=30"
+   }
+  },
+  "e2e_int8@12t": {
+   "variant": "e2e_int8",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 21.207,
+    "p90_ms": 23.191,
+    "p95_ms": 23.834,
+    "p99_ms": 30.026,
+    "runs": 5,
+    "samples": 13736,
+    "run_p50_min_ms": 21.012,
+    "run_p50_max_ms": 22.046,
+    "model": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3107027,
+    "rss_after_open_mb": 78.8,
+    "provider": "CPUExecutionProvider"
+   },
+   "offline": {
+    "frames": 5120,
+    "throughput_fps": 33.38,
+    "service_p50_ms": 28.054,
+    "service_p95_ms": 40.236,
+    "service_p99_ms": 41.606,
+    "stages_p50_ms": {
+     "queue_wait": 52.53,
+     "preprocess": 6.163,
+     "inference": 21.389,
+     "postprocess": 0.208,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "stages_p99_ms": {
+     "queue_wait": 79.418,
+     "preprocess": 11.332,
+     "inference": 30.69,
+     "postprocess": 0.319,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "postprocess_slope_ms_per_detection": 0.00055,
+    "detections_mean": 3.86
+   },
+   "live": {
+    "frames": 5112,
+    "dropped": 8,
+    "drop_rate": 0.0016,
+    "detect_e2e_p50_ms": 29.029,
+    "detect_e2e_p95_ms": 49.202,
+    "detect_e2e_p99_ms": 57.233,
+    "service_p50_ms": 27.591,
+    "service_p95_ms": 40.881,
+    "service_p99_ms": 41.734,
+    "source": "images:data/coco/val2017?limit=1024&fps=30"
+   }
+  },
+  "raw_fp32@12t": {
+   "variant": "raw_fp32",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 21.044,
+    "p90_ms": 23.094,
+    "p95_ms": 23.37,
+    "p99_ms": 23.958,
+    "runs": 5,
+    "samples": 14000,
+    "run_p50_min_ms": 20.964,
+    "run_p50_max_ms": 21.197,
+    "model": "yolo26n_raw_640.onnx",
+    "model_bytes": 9838377,
+    "rss_after_open_mb": 76.5,
+    "provider": "CPUExecutionProvider"
+   },
+   "offline": {
+    "frames": 5120,
+    "throughput_fps": 32.3,
+    "service_p50_ms": 29.387,
+    "service_p95_ms": 35.347,
+    "service_p99_ms": 36.767,
+    "stages_p50_ms": {
+     "queue_wait": 56.166,
+     "preprocess": 7.005,
+     "inference": 21.174,
+     "postprocess": 0.715,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "stages_p99_ms": {
+     "queue_wait": 70.032,
+     "preprocess": 12.258,
+     "inference": 24.404,
+     "postprocess": 1.71,
+     "tracking": 0.002,
+     "rules": 0.0
+    },
+    "postprocess_slope_ms_per_detection": 0.03702,
+    "detections_mean": 4.73
+   },
+   "live": {
+    "frames": 5118,
+    "dropped": 2,
+    "drop_rate": 0.0004,
+    "detect_e2e_p50_ms": 34.841,
+    "detect_e2e_p95_ms": 42.888,
+    "detect_e2e_p99_ms": 51.516,
+    "service_p50_ms": 32.855,
+    "service_p95_ms": 35.648,
+    "service_p99_ms": 37.358,
+    "source": "images:data/coco/val2017?limit=1024&fps=30"
+   }
+  },
+  "raw_int8@12t": {
+   "variant": "raw_int8",
+   "threads": 12,
+   "micro": {
+    "p50_ms": 18.486,
+    "p90_ms": 20.298,
+    "p95_ms": 20.913,
+    "p99_ms": 22.917,
+    "runs": 5,
+    "samples": 14675,
+    "run_p50_min_ms": 18.348,
+    "run_p50_max_ms": 29.456,
+    "model": "yolo26n_raw_640_int8_u8s8_pc_minmax_300.onnx",
+    "model_bytes": 3079753,
+    "rss_after_open_mb": 78.9,
+    "provider": "CPUExecutionProvider"
+   },
+   "offline": {
+    "frames": 5120,
+    "throughput_fps": 36.91,
+    "service_p50_ms": 25.555,
+    "service_p95_ms": 34.628,
+    "service_p99_ms": 38.644,
+    "stages_p50_ms": {
+     "queue_wait": 47.47,
+     "preprocess": 5.971,
+     "inference": 18.631,
+     "postprocess": 0.588,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "stages_p99_ms": {
+     "queue_wait": 71.748,
+     "preprocess": 10.791,
+     "inference": 27.173,
+     "postprocess": 1.309,
+     "tracking": 0.001,
+     "rules": 0.0
+    },
+    "postprocess_slope_ms_per_detection": 0.02542,
+    "detections_mean": 4.7
+   },
+   "live": {
+    "frames": 5120,
+    "dropped": 0,
+    "drop_rate": 0.0,
+    "detect_e2e_p50_ms": 25.26,
+    "detect_e2e_p95_ms": 37.17,
+    "detect_e2e_p99_ms": 45.694,
+    "service_p50_ms": 25.067,
+    "service_p95_ms": 32.799,
+    "service_p99_ms": 38.364,
+    "source": "images:data/coco/val2017?limit=1024&fps=30"
+   }
+  }
+ },
+ "speedups": {
+  "e2e_int8@12t": {
+   "baseline": "e2e_fp32@12t",
+   "speedup": 1.13,
+   "ci95": [
+    1.127,
+    1.134
+   ],
+   "significant": true
+  },
+  "raw_int8@12t": {
+   "baseline": "raw_fp32@12t",
+   "speedup": 1.13,
+   "ci95": [
+    1.128,
+    1.133
+   ],
+   "significant": true
+  }
+ },
+ "accuracy": {
+  "e2e_fp32": {
+   "map50_95_points": 40.26,
+   "map50_points": 55.79,
+   "images": 5000,
+   "precision": "fp32",
+   "head": "end2end",
+   "map_drop_points": null
+  },
+  "e2e_int8": {
+   "map50_95_points": 36.69,
+   "map50_points": 52.14,
+   "images": 5000,
+   "precision": "int8",
+   "head": "end2end",
+   "map_drop_points": 3.57
+  },
+  "raw_fp32": {
+   "map50_95_points": 40.89,
+   "map50_points": 56.87,
+   "images": 5000,
+   "precision": "fp32",
+   "head": "raw",
+   "map_drop_points": null
+  },
+  "raw_int8": {
+   "map50_95_points": 38.77,
+   "map50_points": 55.06,
+   "images": 5000,
+   "precision": "int8",
+   "head": "raw",
+   "map_drop_points": 2.12
+  }
+ },
+ "hypotheses": {
+  "H1": {
+   "status": "supported",
+   "detail": {
+    "e2e_int8@12t": "x1.13 (95 % CI 1.127-1.134)",
+    "raw_int8@12t": "x1.13 (95 % CI 1.128-1.133)"
+   },
+   "vnni": false
+  },
+  "H2": {
+   "status": "refuted",
+   "detail": {
+    "e2e_int8": "-3.57 points",
+    "raw_int8": "-2.12 points"
+   }
+  },
+  "H3": {
+   "status": "supported",
+   "detail": {
+    "raw": "slope 0.03702 ms/detection, postprocess p99 1.71 ms",
+    "end2end": "slope 0.00092 ms/detection, postprocess p99 0.326 ms"
+   }
+  }
+ },
+ "budget_checks": [
+  {
+   "name": "e2e_fp32@12t: model p90",
+   "status": "unset",
+   "value": 26.616,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32@12t: detect e2e p95",
+   "status": "unset",
+   "value": 57.359,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@12t: model p90",
+   "status": "unset",
+   "value": 23.191,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "e2e_int8@12t: detect e2e p95",
+   "status": "unset",
+   "value": 49.202,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "raw_fp32@12t: model p90",
+   "status": "unset",
+   "value": 23.094,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "raw_fp32@12t: detect e2e p95",
+   "status": "unset",
+   "value": 42.888,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "raw_int8@12t: model p90",
+   "status": "unset",
+   "value": 20.298,
+   "limit": null,
+   "detail": "micro benchmark (limit not set yet)"
+  },
+  {
+   "name": "raw_int8@12t: detect e2e p95",
+   "status": "unset",
+   "value": 37.17,
+   "limit": null,
+   "detail": "live pipeline (limit not set yet)"
+  },
+  {
+   "name": "e2e_fp32: |mAP - published 40.1|",
+   "status": "pass",
+   "value": 0.16,
+   "limit": 1.0,
+   "detail": "pipeline correctness"
+  },
+  {
+   "name": "e2e_int8: mAP drop vs FP32",
+   "status": "fail",
+   "value": 3.57,
+   "limit": 1.5,
+   "detail": "REQ-PERF-003"
+  },
+  {
+   "name": "raw_fp32: |mAP - published 40.9|",
+   "status": "pass",
+   "value": 0.01,
+   "limit": 1.0,
+   "detail": "pipeline correctness"
+  },
+  {
+   "name": "raw_int8: mAP drop vs FP32",
+   "status": "fail",
+   "value": 2.12,
+   "limit": 1.5,
+   "detail": "REQ-PERF-003"
+  }
+ ]
+}

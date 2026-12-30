@@ -1,0 +1,30 @@
+{
+ "model": "yolo26n_raw_640",
+ "precision": "fp32",
+ "images": 5000,
+ "detections": 747233,
+ "seconds": 208.438,
+ "stats": {
+  "map50_95": 0.40892469637109985,
+  "map50": 0.5686962643911859,
+  "map75": 0.44201922401400334,
+  "map_small": 0.2075128096211904,
+  "map_medium": 0.44970511357007936,
+  "map_large": 0.5935363973401807,
+  "ar1": 0.3328077534883095,
+  "ar10": 0.5518868519480195,
+  "ar100": 0.6051007709346713,
+  "ar_small": 0.3843158695061465,
+  "ar_medium": 0.6701184172095137,
+  "ar_large": 0.7949420235806696
+ },
+ "annotations_sha256": "e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f",
+ "params": {
+  "conf_threshold": 0.001,
+  "iou_threshold": 0.7,
+  "max_det": 300,
+  "multi_label": 1
+ },
+ "variant": "raw_fp32",
+ "head": "raw"
+}

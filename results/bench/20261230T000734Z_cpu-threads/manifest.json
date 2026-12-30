@@ -1,0 +1,189 @@
+{
+  "container": {
+    "docker": false,
+    "wsl": false
+  },
+  "cpu": {
+    "avx512": false,
+    "brand": "Intel(R) Core(TM) i5-14500HX",
+    "flags": [
+      "avx",
+      "avx2",
+      "f16c",
+      "fma",
+      "sse4_1",
+      "sse4_2"
+    ],
+    "logical_cores": 20,
+    "machine": "AMD64",
+    "max_mhz": 2600.0,
+    "physical_cores": 14,
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "vnni": false
+  },
+  "created_utc": "2026-12-30T00:07:32Z",
+  "default_intra_op_threads": 12,
+  "env": {},
+  "git": {
+    "commit": "6cc9a616813d9eef7802cc4221759be0ce57784d",
+    "dirty": false
+  },
+  "gpu": [
+    {
+      "driver": "610.91",
+      "memory_mb": 6141.0,
+      "name": "NVIDIA GeForce RTX 4050 Laptop GPU"
+    }
+  ],
+  "memory": {
+    "total_gb": 15.71
+  },
+  "models": {
+    "e2e_fp32": {
+      "baseline": null,
+      "bytes": 9847980,
+      "file": "yolo26n_end2end_640.onnx",
+      "head": "end2end",
+      "imgsz": [
+        640,
+        640
+      ],
+      "precision": "fp32",
+      "sha256": "87db60149ab4a019bd613b678e42095e5d88949fdf946ae41b362211b25f51fc"
+    },
+    "e2e_int8": {
+      "baseline": "e2e_fp32",
+      "bytes": 3107027,
+      "file": "yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+      "head": "end2end",
+      "imgsz": [
+        640,
+        640
+      ],
+      "precision": "int8",
+      "quantization": {
+        "activations": "uint8",
+        "calibration": "minmax",
+        "calibration_chunk": 10,
+        "calibration_images": 300,
+        "calibration_set_sha256": "c4107bf833584ee60cd6ea52d02fc1b82860764a076f099e74bfdb3a7b2be571",
+        "excluded_head_nodes": 35,
+        "format": "QDQ",
+        "mode": "static",
+        "per_channel": true,
+        "preprocessed": true,
+        "seconds": 139.5,
+        "source_model": "yolo26n_end2end_640.onnx",
+        "weights": "int8"
+      },
+      "sha256": "0f43b78813bb36a18b11a7f93bc5cde11023ed0a5e537dba54d83ad4793a4d73"
+    }
+  },
+  "notes": [],
+  "onnxruntime": {
+    "providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "version": "1.32.0"
+  },
+  "os": {
+    "release": "11",
+    "system": "Windows",
+    "version": "10.0.26300"
+  },
+  "packages": {
+    "edge-vision-bench": "0.1.0",
+    "numpy": "2.6.0",
+    "onnxruntime": "1.32.0",
+    "onnxruntime-gpu": null,
+    "opencv-python-headless": "5.1.0.95"
+  },
+  "plan": {
+    "accuracy": null,
+    "budgets": "configs\\budgets.yaml",
+    "cooldown_s": 30.0,
+    "min_samples": 1024,
+    "min_seconds": 30.0,
+    "modes": [
+      "micro"
+    ],
+    "name": "cpu-threads",
+    "pipeline": {
+      "frames": 1024,
+      "live_fps": 30.0,
+      "source": "synthetic:?n_frames=1024"
+    },
+    "provider": "cpu",
+    "quick": false,
+    "runs_per_variant": 3,
+    "threads": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12
+    ],
+    "variants": [
+      {
+        "baseline": null,
+        "model": "models\\yolo26n_end2end_640.onnx",
+        "name": "e2e_fp32"
+      },
+      {
+        "baseline": "e2e_fp32",
+        "model": "models\\local\\yolo26n_end2end_640_int8_u8s8_pc_minmax_300.onnx",
+        "name": "e2e_int8"
+      }
+    ],
+    "warmup_calls": 50
+  },
+  "power": {
+    "on_ac": true,
+    "windows_plan": "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Dengeli)"
+  },
+  "python": {
+    "implementation": "CPython",
+    "version": "3.12.4"
+  },
+  "quick": false,
+  "schedule": [
+    "000 micro e2e_fp32@1t r0",
+    "001 micro e2e_int8@1t r0",
+    "002 micro e2e_fp32@2t r0",
+    "003 micro e2e_int8@2t r0",
+    "004 micro e2e_fp32@4t r0",
+    "005 micro e2e_int8@4t r0",
+    "006 micro e2e_fp32@6t r0",
+    "007 micro e2e_int8@6t r0",
+    "008 micro e2e_fp32@8t r0",
+    "009 micro e2e_int8@8t r0",
+    "010 micro e2e_fp32@12t r0",
+    "011 micro e2e_int8@12t r0",
+    "012 micro e2e_fp32@1t r1",
+    "013 micro e2e_int8@1t r1",
+    "014 micro e2e_fp32@2t r1",
+    "015 micro e2e_int8@2t r1",
+    "016 micro e2e_fp32@4t r1",
+    "017 micro e2e_int8@4t r1",
+    "018 micro e2e_fp32@6t r1",
+    "019 micro e2e_int8@6t r1",
+    "020 micro e2e_fp32@8t r1",
+    "021 micro e2e_int8@8t r1",
+    "022 micro e2e_fp32@12t r1",
+    "023 micro e2e_int8@12t r1",
+    "024 micro e2e_fp32@1t r2",
+    "025 micro e2e_int8@1t r2",
+    "026 micro e2e_fp32@2t r2",
+    "027 micro e2e_int8@2t r2",
+    "028 micro e2e_fp32@4t r2",
+    "029 micro e2e_int8@4t r2",
+    "030 micro e2e_fp32@6t r2",
+    "031 micro e2e_int8@6t r2",
+    "032 micro e2e_fp32@8t r2",
+    "033 micro e2e_int8@8t r2",
+    "034 micro e2e_fp32@12t r2",
+    "035 micro e2e_int8@12t r2"
+  ]
+}
